@@ -87,6 +87,14 @@ content:
             type: text
             required: true
             default: "占位定位：一句话说清你是谁、在做什么。比如「把想法做成能跑起来的产品，前端、后端和一点点不该写的 shader」。"
+          - name: avatar
+            label: 头像（正方形）
+            type: image
+            required: true
+            default: /images/avatar.jpg
+            description: 建议 512×512 正方形 JPG/PNG；默认黑白呈现，鼠标悬停恢复彩色。
+            options:
+              media: images
           - name: stats
             label: 首屏数据（等级 / 任务 / XP）
             type: object

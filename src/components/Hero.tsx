@@ -31,8 +31,8 @@ export function PlayerCard() {
         <div className="group relative overflow-hidden border-2 border-white bg-ash">
           <div className="grid-surface absolute inset-0 opacity-60" aria-hidden="true" />
           <img
-            src="/images/avatar.jpg"
-            alt="Lu Xueqi 的头像"
+            src={site.avatar}
+            alt={`${site.name} 的头像`}
             width={512}
             height={512}
             className="relative mx-auto h-40 w-40 object-cover grayscale transition duration-300 group-hover:grayscale-0 sm:h-44 sm:w-44"

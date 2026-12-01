@@ -13,6 +13,7 @@
     "location": "REMOTE / CN",
     "status": "OPEN TO CO-OP",
     "tagline": "把模型从 notebook 里拎出来，装进会自己走路、自己搭话、自己记仇的东西。前端、后端、Android，和一点点不该放进生产环境的 C#。",
+    "avatar": "/images/avatar.jpg",
     "stats": [
       {
         "label": "LEVEL",

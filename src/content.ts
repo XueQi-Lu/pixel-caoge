@@ -64,6 +64,7 @@ export type Hero = {
   location: string
   status: string
   tagline: string
+  avatar: string
   stats: HeroStat[]
 }
 
@@ -134,6 +135,12 @@ const asPercent = (value: unknown, fallback = 0): number =>
 const asBoolean = (value: unknown, fallback = false): boolean =>
   typeof value === 'boolean' ? value : fallback
 
+// Pages CMS 的图片字段可能把仓库路径（public/images/x.png）而不是站点 URL 写回 JSON。
+const asAsset = (value: unknown, fallback: string): string => {
+  const text = asText(value).trim()
+  return text === '' ? fallback : text.replace(/^\/?public\//, '/')
+}
+
 const raw = siteJson as unknown
 const root = asRecord(raw)
 
@@ -147,7 +154,7 @@ const rawFooter = asRecord(root.footer)
 
 const heroName = asText(rawHero.name, 'YOUR NAME')
 const domain = asText(rawSeo.domain, 'https://your-domain.example').replace(/\/+$/, '')
-const ogImage = asText(rawSeo.ogImage, '/images/og.png')
+const ogImage = asAsset(rawSeo.ogImage, '/images/og.png')
 
 const socials: Social[] = asList(rawContact.socials)
   .map((item) => {
@@ -231,6 +238,7 @@ export const hero: Hero = {
   location: asText(rawHero.location),
   status: asText(rawHero.status),
   tagline: asText(rawHero.tagline),
+  avatar: asAsset(rawHero.avatar, '/images/avatar.jpg'),
   stats: heroStats,
 }
 

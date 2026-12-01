@@ -67,7 +67,7 @@ dist/
 | 顶层键 | 内容 |
 | --- | --- |
 | `seo` | 浏览器/分享标题、描述、站点域名、OG 图路径 |
-| `hero` | 姓名、handle、职位、等级、所在地、状态、一句话介绍、首屏数据 |
+| `hero` | 姓名、handle、职位、等级、所在地、状态、一句话介绍、头像、首屏数据 |
 | `about` | 自我介绍段落数组、基本资料、当前主线任务（标题/说明/进度/步骤） |
 | `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接 |
 | `loadout` | 技能槽数组、属性数组、个人特质数组 |
@@ -100,7 +100,7 @@ npm run preview    # 预览 dist/
 日常改内容：
 
 1. 进入「站点内容」，表单按「站点与 SEO / 首屏 / 关于我 / 项目 / 技能 / 联系方式 / 页脚」分组。
-2. 修改文字、增删列表项；图片字段上传后会存到 `public/images/`，写回 `/images/...` 路径。
+2. 修改文字、增删列表项；图片字段只有 `seo.ogImage`（分享图）和 `hero.avatar`（首屏头像）两个，上传后会存到 `public/images/`，页面里用 `/images/...` 引用。若后台写回的是 `public/images/...`，`src/content.ts` 的 `asAsset()` 会归一化成 `/images/...`。
 3. 点 **Save**（保存）→ Pages CMS 提交 commit → Cloudflare Pages 检测到新 commit 后自动构建发布。
 4. 到 Cloudflare Pages 的 Deployments 看构建状态，完成后刷新线上站点确认。
 
