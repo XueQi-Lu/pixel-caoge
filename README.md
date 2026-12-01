@@ -7,7 +7,7 @@
 - `< SECTION />` 大标题、`❯` 提示符、二进制底纹、跑马灯、`[x]` 任务清单等游戏化细节
 - 单页：Hero / 关于 / 项目 / 技能 / 联系方式
 - 入场动画全部走 CSS + IntersectionObserver，无 Framer Motion
-- 内容集中在 `src/content.ts`，当前为占位文案
+- 内容集中在 [`content/site.json`](./content/site.json)，后台可用 Pages CMS 直接改；`src/content.ts` 只负责类型化读取与兜底
 
 ## 技术栈
 
@@ -43,7 +43,8 @@ npm run typecheck  # 只做类型检查
 dist/
 ├── index.html
 ├── favicon.svg
-├── og.png                 # 1200×630 分享图
+├── images/
+│   └── og.png             # 1200×630 分享图
 ├── robots.txt
 ├── sitemap.xml
 ├── _headers               # Cloudflare Pages 缓存 / 安全头
@@ -56,37 +57,80 @@ dist/
     └── index-*.js
 ```
 
-## 替换占位内容
+## 改内容：`content/site.json`
 
-**姓名、简介、项目、链接都在 [`src/content.ts`](./src/content.ts)**，文件顶部有 TODO 清单：
+**所有文案与链接都在 [`content/site.json`](./content/site.json)**，这是唯一需要编辑的内容源。`src/content.ts` 用 `resolveJsonModule` 读取它，逐字段做类型归一化（缺字段、类型不对时回退到默认值，不使用 `any`），组件仍从 `src/content.ts` 取数据，所以页面结构不受影响。
 
-1. `site.name` / `handle` / `role` / `level` / `location` / `status` / `tagline`
-2. `site.email` 与 `site.socials`（GitHub / X / Bilibili 等，按需增删）
-3. `about.paragraphs` / `about.facts` / `about.quest`（当前主线任务）
-4. `projects`：四条占位项目，替换标题、简介、标签、年份与外链
-5. `skills` / `stats` / `traits`
+字段结构：
 
-还会用到的位置：
-
-| 位置 | 改什么 |
+| 顶层键 | 内容 |
 | --- | --- |
-| `index.html` | `<title>`、description、canonical、OG/Twitter、Person JSON-LD |
-| `public/og.png` | 分享图（1200×630），换名字/域名后同步重做 |
-| `public/robots.txt` / `public/sitemap.xml` | `Sitemap` 与 `<loc>` 里的域名 |
-| `public/favicon.svg` | 站点图标（当前是像素剑占位） |
-| `tailwind.config.js` | 颜色（`void / paper / ash / smoke`）与字体 |
-| `src/index.css` | 窗口卡片、二进制底纹、入场动画等视觉效果 |
+| `seo` | 浏览器/分享标题、描述、站点域名、OG 图路径 |
+| `hero` | 姓名、handle、职位、等级、所在地、状态、一句话介绍、首屏数据 |
+| `about` | 自我介绍段落数组、基本资料、当前主线任务（标题/说明/进度/步骤） |
+| `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接 |
+| `loadout` | 技能槽数组、属性数组、个人特质数组 |
+| `contact` | 邮箱、社交链接数组（平台名/显示文本/链接） |
+| `footer` | 版权、页脚标语、技术栈说明、返回顶部文案 |
 
-占位符统一写成 `YOUR NAME`、`your-handle`、`you@example.com`、`PROJECT_0x`、`your-domain.example`，搜索这些字符串即可确认没有遗漏。
+`seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接和 Person JSON-LD；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`public/robots.txt` 和 `public/sitemap.xml` 里的域名仍需手动替换。
 
-### 换成自己的域名
+改完后本地检查：
 
-SEO 相关链接统一使用占位域名 `https://your-domain.example`，上线前全局搜索并替换：
+```bash
+npm run build      # 类型检查 + 构建
+npm run preview    # 预览 dist/
+```
 
-- `index.html`：`canonical`、`og:url`、`og:image`、`twitter:image`、JSON-LD 的 `url` / `image` / `sameAs`
+## 用 Pages CMS 改内容
+
+[Pages CMS](https://pagescms.org) 是直接读写仓库文件的轻量后台，表单由仓库根目录的 [`.pages.yml`](./.pages.yml) 定义。保存时它会用你的 GitHub 账号向仓库提交一次 commit，Cloudflare Pages 随之自动重建。
+
+首次配置：
+
+1. 确认代码已推到 GitHub，并已在 Cloudflare Pages 连接该仓库、能正常自动构建。
+2. 打开 <https://app.pagescms.org>，用 GitHub 账号登录。
+3. 首次使用需要安装 Pages CMS 的 GitHub App，并授予目标仓库写权限（没安装或没勾选时后台看不到该仓库）：
+   - 仓库是 **Public**：通常只勾选该仓库即可；
+   - 仓库是 **Private**：在 GitHub App 安装页明确勾选该仓库，或授权整个账号/组织。
+   Pages CMS 也需要你的 GitHub 账号本身对该仓库有写权限。
+4. 选择仓库和分支（通常是 `main`）。Pages CMS 会自动读取仓库根目录的 `.pages.yml`。
+
+日常改内容：
+
+1. 进入「站点内容」，表单按「站点与 SEO / 首屏 / 关于我 / 项目 / 技能 / 联系方式 / 页脚」分组。
+2. 修改文字、增删列表项；图片字段上传后会存到 `public/images/`，写回 `/images/...` 路径。
+3. 点 **Save**（保存）→ Pages CMS 提交 commit → Cloudflare Pages 检测到新 commit 后自动构建发布。
+4. 到 Cloudflare Pages 的 Deployments 看构建状态，完成后刷新线上站点确认。
+
+`.pages.yml` 关键配置：
+
+| 配置 | 作用 |
+| --- | --- |
+| `media[0].input: public/images` / `output: /images` | 后台上传的图片落在 `public/images/`，页面里用 `/images/...` 引用 |
+| `content[0].type: file` + `path: content/site.json` | 整个站点内容是一个固定 JSON 文件，不是文章集合 |
+| `fields` | 表单字段树，与 `content/site.json` 的键一一对应 |
+| `type: string` / `text` | 单行文本 / 多行文本 |
+| `type: number` / `boolean` | 数字 / 开关 |
+| `type: image` | 图片选择器（`options.media: images` 绑定上面的媒体目录） |
+| `type: object` + `fields` | 嵌套对象 |
+| `list: true` | 数组/重复项；配合 `object` 是对象数组，配合 `string`/`text` 是字符串数组 |
+| `required` / `default` | 必填与默认值，新建或清空时给编辑者参考 |
+
+> Pages CMS 没有 `type: list`，数组统一用字段上的 `list: true`。
+
+## 换成自己的域名
+
+SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜杠），构建时会自动写入：
+
+- `index.html`：`canonical`、`og:url`、`og:image`、`twitter:image`
+- Person JSON-LD 的 `url` / `image`（`sameAs` 来自 `contact.socials`）
+
+仍需手动替换的：
+
 - `public/robots.txt`：`Sitemap:`
 - `public/sitemap.xml`：`<loc>` 与 `<lastmod>`
-- `public/og.png`：右下角域名（重新生成时改）
+- `public/images/og.png`：右下角域名（重新生成时改）
 
 ## 性能与无障碍
 
@@ -153,18 +197,22 @@ SEO 相关链接统一使用占位域名 `https://your-domain.example`，上线�
 
 ```text
 personal-site/
-├── index.html              # 字体 preload、SEO/OG/Twitter、JSON-LD
+├── index.html              # 字体 preload、SEO 占位 token（构建时注入）
 ├── package.json
 ├── package-lock.json
-├── vite.config.ts
+├── vite.config.ts          # 构建时把 content/site.json 注入 HTML meta
 ├── tailwind.config.js
 ├── postcss.config.js
 ├── tsconfig.json
 ├── .nvmrc                  # Node 22
 ├── .gitignore              # node_modules / dist / env
+├── .pages.yml              # Pages CMS 后台表单配置
+├── content/
+│   └── site.json           # ← 所有可编辑内容
 ├── public/
 │   ├── favicon.svg
-│   ├── og.png              # 1200×630 分享图
+│   ├── images/
+│   │   └── og.png          # 1200×630 分享图
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   ├── _headers            # 缓存与安全头
@@ -173,7 +221,7 @@ personal-site/
     ├── main.tsx
     ├── App.tsx             # skip link、固定导航、主内容偏移
     ├── index.css           # 字体、窗口卡片、reveal、二进制底纹
-    ├── content.ts          # ← 内容都在这里
+    ├── content.ts          # 读取 site.json + 类型化兜底
     └── components/
         ├── TopBar.tsx      # 滚动反色品牌块、移动端菜单
         ├── Hero.tsx        # Hero + PlayerCard + Ticker

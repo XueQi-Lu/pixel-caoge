@@ -1,0 +1,414 @@
+media:
+  - name: images
+    label: 站点图片
+    icon: Image01
+    input: public/images
+    output: /images
+    categories: [image]
+
+content:
+  - name: site
+    label: 站点内容
+    icon: UserAccount
+    type: file
+    path: content/site.json
+    fields:
+      - name: seo
+        label: 站点与 SEO
+        type: object
+        required: true
+        fields:
+          - name: title
+            label: 浏览器标题 / 分享标题
+            type: string
+            required: true
+            default: "YOUR NAME // PORTFOLIO"
+            description: 显示在浏览器标签页、搜索结果和社交分享卡片上。
+          - name: description
+            label: 站点描述
+            type: text
+            required: true
+            default: "YOUR NAME — 全栈开发者个人作品集。项目、技能与联系方式集中在一页。占位描述，上线前替换成你自己的简介。"
+            description: 建议 60–160 字，用于搜索摘要和分享描述。
+          - name: domain
+            label: 站点域名
+            type: string
+            required: true
+            default: "https://your-domain.example"
+            description: 不带末尾斜杠，例如 https://example.com。用于 canonical、OG 和 JSON-LD。
+          - name: ogImage
+            label: 分享图（1200×630）
+            type: image
+            required: true
+            default: /images/og.png
+            description: 建议 1200×630 PNG；换名字或域名后记得同步重做。
+            options:
+              media: images
+
+      - name: hero
+        label: 首屏（Hero）
+        type: object
+        required: true
+        fields:
+          - name: name
+            label: 姓名 / 昵称
+            type: string
+            required: true
+            default: "YOUR NAME"
+            description: 展示字体只覆盖拉丁字符，建议用英文或拼音。
+          - name: handle
+            label: 社交账号
+            type: string
+            required: true
+            default: "@your_handle"
+          - name: role
+            label: 职位 / 身份
+            type: string
+            required: true
+            default: "FULL-STACK DEVELOPER"
+          - name: level
+            label: 等级（LV.）
+            type: number
+            required: true
+            default: 24
+          - name: location
+            label: 所在城市 / 工作方式
+            type: string
+            required: true
+            default: "YOUR CITY / REMOTE"
+          - name: status
+            label: 当前状态
+            type: string
+            required: true
+            default: "OPEN TO WORK"
+            description: 例如 OPEN TO WORK / BUSY / OPEN FOR FREELANCE。
+          - name: tagline
+            label: 一句话介绍
+            type: text
+            required: true
+            default: "占位定位：一句话说清你是谁、在做什么。比如「把想法做成能跑起来的产品，前端、后端和一点点不该写的 shader」。"
+          - name: stats
+            label: 首屏数据（等级 / 任务 / XP）
+            type: object
+            list: true
+            required: true
+            default:
+              - label: LEVEL
+                value: "24"
+              - label: QUESTS
+                value: "12"
+              - label: XP
+                value: "8.6K"
+            fields:
+              - name: label
+                label: 名称
+                type: string
+                required: true
+                default: LEVEL
+              - name: value
+                label: 数值
+                type: string
+                required: true
+                default: "24"
+
+      - name: about
+        label: 关于我
+        type: object
+        required: true
+        fields:
+          - name: paragraphs
+            label: 自我介绍段落
+            type: text
+            list: true
+            required: true
+            default:
+              - "你好，我是 YOUR NAME。这里是一段占位自我介绍：用两三句话说清你的身份、做过什么、现在在找什么。"
+              - "第二段占位：可以写你的工作方式、偏好的技术栈，或者一个让人记住你的小细节。别写成简历，写得像一句 NPC 台词更贴合这个站点。"
+              - "第三段占位（可删）：目前开放 [全职 / 远程 / 外包] 机会，欢迎带着具体问题来聊。"
+          - name: facts
+            label: 基本资料
+            type: object
+            list: true
+            required: true
+            default:
+              - label: BASE
+                value: YOUR CITY
+              - label: CLASS
+                value: FULL-STACK
+              - label: LANG
+                value: ZH / EN
+            fields:
+              - name: label
+                label: 名称
+                type: string
+                required: true
+                default: BASE
+              - name: value
+                label: 内容
+                type: string
+                required: true
+                default: YOUR CITY
+          - name: quest
+            label: 当前在做什么（主线任务）
+            type: object
+            required: true
+            fields:
+              - name: title
+                label: 任务标题
+                type: string
+                required: true
+                default: "主线任务：找到下一支队伍"
+              - name: detail
+                label: 任务说明
+                type: text
+                required: true
+                default: "占位文案：正在寻找 [职位 / 合作方向]，偏好 [远程 / 城市]，可到岗时间 [随时]。"
+              - name: progress
+                label: 进度（0–100）
+                type: number
+                required: true
+                default: 60
+              - name: steps
+                label: 任务步骤
+                type: object
+                list: true
+                required: true
+                default:
+                  - text: 整理作品集与项目复盘
+                    done: true
+                  - text: 开放合作档期（占位）
+                    done: true
+                  - text: 等待你的组队邀请
+                    done: false
+                fields:
+                  - name: text
+                    label: 步骤内容
+                    type: string
+                    required: true
+                    default: 完成一个小目标
+                  - name: done
+                    label: 已完成
+                    type: boolean
+                    required: true
+                    default: false
+
+      - name: projects
+        label: 项目 / Missions
+        type: object
+        list: true
+        required: true
+        default:
+          - code: "01"
+            title: "PROJECT_01 · DASH"
+            summary: "占位项目简介：一句话说明它解决了什么问题、你负责哪部分、结果如何。建议 40–60 字，卡片里读起来刚好。"
+            tags: [React, TypeScript, WebGL]
+            rarity: LEGENDARY
+            year: "2026"
+            href: https://github.com/your-handle
+          - code: "02"
+            title: "PROJECT_02 · PIXEL QUEST"
+            summary: "占位项目简介：可以是 Side Project、开源库或一次性能优化，写清你的贡献与可验证的结果。"
+            tags: [Node.js, PostgreSQL, Docker]
+            rarity: EPIC
+            year: "2025"
+            href: https://github.com/your-handle
+          - code: "03"
+            title: "PROJECT_03 · API ARENA"
+            summary: "占位项目简介：第三个项目。没有链接就换成仓库地址或 Case Study，别留空链接。"
+            tags: [Go, Redis, K8s]
+            rarity: RARE
+            year: "2025"
+            href: https://github.com/your-handle
+          - code: "04"
+            title: "PROJECT_04 · OPEN WORLD"
+            summary: "占位项目简介：第四个位置可以放实验性项目、设计稿或正在做的事，同样标注清楚状态。"
+            tags: [Vite, Tailwind, TypeScript]
+            rarity: RARE
+            year: "2024"
+            href: https://github.com/your-handle
+        fields:
+          - name: code
+            label: 编号
+            type: string
+            required: true
+            default: "01"
+            description: 显示在卡片窗口标题和序号里，例如 01。
+          - name: title
+            label: 项目标题
+            type: string
+            required: true
+            default: "PROJECT_01 · DASH"
+          - name: summary
+            label: 项目简介
+            type: text
+            required: true
+            default: "占位项目简介：一句话说明它解决了什么问题、你负责哪部分、结果如何。"
+          - name: tags
+            label: 技术标签
+            type: string
+            list: true
+            required: true
+            default: [React, TypeScript, WebGL]
+          - name: rarity
+            label: 状态 / 稀有度
+            type: string
+            required: true
+            default: RARE
+            description: 卡片左上角标签，例如 LEGENDARY / EPIC / RARE。
+          - name: year
+            label: 年份
+            type: string
+            required: true
+            default: "2026"
+          - name: href
+            label: 项目链接
+            type: string
+            required: true
+            default: https://github.com/your-handle
+            description: 仓库地址、线上地址或 Case Study 链接。
+
+      - name: loadout
+        label: 技能 / Loadout
+        type: object
+        required: true
+        fields:
+          - name: skills
+            label: 技能槽
+            type: object
+            list: true
+            required: true
+            default:
+              - slot: UI
+                name: TypeScript / React
+                level: 92
+              - slot: FX
+                name: Tailwind / CSS
+                level: 86
+              - slot: API
+                name: Node.js / Go
+                level: 78
+              - slot: DB
+                name: PostgreSQL / Redis
+                level: 74
+              - slot: CI
+                name: Docker / Actions
+                level: 68
+              - slot: DES
+                name: Figma / 设计系统
+                level: 72
+            fields:
+              - name: slot
+                label: 槽位缩写
+                type: string
+                required: true
+                default: UI
+                description: 1–3 个字符，例如 UI / FX / API / DB。
+              - name: name
+                label: 技术名称
+                type: string
+                required: true
+                default: TypeScript / React
+              - name: level
+                label: 熟练度（0–100）
+                type: number
+                required: true
+                default: 80
+          - name: stats
+            label: 基础属性
+            type: object
+            list: true
+            required: true
+            default:
+              - label: FRONTEND
+                value: 92
+              - label: BACKEND
+                value: 78
+              - label: DEVOPS
+                value: 66
+              - label: DESIGN
+                value: 72
+            fields:
+              - name: label
+                label: 属性名称
+                type: string
+                required: true
+                default: FRONTEND
+              - name: value
+                label: 数值（0–100）
+                type: number
+                required: true
+                default: 80
+          - name: traits
+            label: 个人特质
+            type: string
+            list: true
+            required: true
+            default: [异步沟通, 细节控, 快速交付, 愿意写文档]
+
+      - name: contact
+        label: 联系方式
+        type: object
+        required: true
+        fields:
+          - name: email
+            label: 邮箱
+            type: string
+            required: true
+            default: you@example.com
+          - name: socials
+            label: 社交链接
+            type: object
+            list: true
+            required: true
+            default:
+              - label: GITHUB
+                value: github.com/your-handle
+                href: https://github.com/your-handle
+              - label: X / TWITTER
+                value: x.com/your-handle
+                href: https://x.com/your-handle
+              - label: BILIBILI
+                value: space.bilibili.com/000000
+                href: https://space.bilibili.com/000000
+            fields:
+              - name: label
+                label: 平台名称
+                type: string
+                required: true
+                default: GITHUB
+              - name: value
+                label: 显示文本
+                type: string
+                required: true
+                default: github.com/your-handle
+              - name: href
+                label: 链接地址
+                type: string
+                required: true
+                default: https://github.com/your-handle
+
+      - name: footer
+        label: 页脚
+        type: object
+        required: true
+        fields:
+          - name: copyright
+            label: 版权信息
+            type: string
+            required: true
+            default: "© 2026 YOUR NAME"
+          - name: note
+            label: 页脚标语
+            type: string
+            required: true
+            default: "PRESS START TO BUILD"
+          - name: tech
+            label: 技术栈说明
+            type: string
+            required: true
+            default: "VITE + REACT + TAILWIND"
+          - name: backToTop
+            label: 返回顶部文案
+            type: string
+            required: true
+            default: "BACK TO TOP ↑"

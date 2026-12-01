@@ -1,4 +1,4 @@
-import { site } from '../content'
+import { footer } from '../content'
 
 const BINARY = Array.from({ length: 26 }, (_, row) =>
   Array.from({ length: 160 }, (_, col) => ((row * 13 + col * 7) % 3 === 0 ? '1' : '0')).join(''),
@@ -15,21 +15,21 @@ export function Footer() {
       <div className="shell py-8">
         <div className="flex flex-col gap-4 border-2 border-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[10px] uppercase tracking-[0.18em] text-white/60">
-            © 2026 {site.name}
+            {footer.copyright}
             <span className="mx-2 text-white/30" aria-hidden="true">
               //
             </span>
-            PRESS START TO BUILD
+            {footer.note}
           </p>
           <div className="flex items-center gap-4">
             <span className="hidden text-[10px] uppercase tracking-[0.18em] text-white/40 sm:inline">
-              VITE + REACT + TAILWIND
+              {footer.tech}
             </span>
             <a
               href="#top"
               className="inline-flex min-h-[44px] items-center border border-white/40 px-3 text-[10px] uppercase tracking-[0.18em] text-white/80 transition-colors hover:bg-white hover:text-black"
             >
-              BACK TO TOP ↑
+              {footer.backToTop}
             </a>
           </div>
         </div>

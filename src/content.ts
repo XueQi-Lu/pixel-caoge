@@ -1,14 +1,4 @@
-/**
- * 站点内容总入口 —— 上线前只需要改这个文件。
- *
- * TODO(替换清单)
- * 1. site.name / handle / role / level / location / status / tagline
- * 2. site.email 与 site.socials 里的链接
- * 3. about.paragraphs / about.facts
- * 4. quest（当前主线任务）
- * 5. projects：标题、简介、标签、链接
- * 6. skills / stats / traits
- */
+import siteJson from '../content/site.json'
 
 export type Social = {
   label: string
@@ -37,117 +27,256 @@ export type Stat = {
   value: number
 }
 
-export const site = {
-  name: 'YOUR NAME', // TODO: 换成你的名字（英文或拼音，展示字体只覆盖拉丁字符）
-  handle: '@your_handle', // TODO
-  role: 'FULL-STACK DEVELOPER', // TODO
-  level: 24, // TODO
-  location: 'YOUR CITY / REMOTE', // TODO
-  status: 'OPEN TO WORK',
-  tagline:
-    '占位定位：一句话说清你是谁、在做什么。比如「把想法做成能跑起来的产品，前端、后端和一点点不该写的 shader」。',
-  email: 'you@example.com', // TODO
-  socials: [
-    {
-      label: 'GITHUB',
-      value: 'github.com/your-handle',
-      href: 'https://github.com/your-handle', // TODO
-    },
-    {
-      label: 'X / TWITTER',
-      value: 'x.com/your-handle',
-      href: 'https://x.com/your-handle', // TODO
-    },
-    {
-      label: 'BILIBILI',
-      value: 'space.bilibili.com/000000',
-      href: 'https://space.bilibili.com/000000', // TODO
-    },
-  ] satisfies Social[],
-  stats: [
-    { label: 'LEVEL', value: '24' },
-    { label: 'QUESTS', value: '12' },
-    { label: 'XP', value: '8.6K' },
-  ],
+export type HeroStat = {
+  label: string
+  value: string
 }
 
-export const about = {
-  paragraphs: [
-    '你好，我是 YOUR NAME。这里是一段占位自我介绍：用两三句话说清你的身份、做过什么、现在在找什么。',
-    '第二段占位：可以写你的工作方式、偏好的技术栈，或者一个让人记住你的小细节。别写成简历，写得像一句 NPC 台词更贴合这个站点。',
-    '第三段占位（可删）：目前开放 [全职 / 远程 / 外包] 机会，欢迎带着具体问题来聊。',
-  ],
-  facts: [
-    { label: 'BASE', value: 'YOUR CITY' },
-    { label: 'CLASS', value: 'FULL-STACK' },
-    { label: 'LANG', value: 'ZH / EN' },
-  ],
+export type Fact = {
+  label: string
+  value: string
+}
+
+export type QuestStep = {
+  text: string
+  done: boolean
+}
+
+export type Quest = {
+  title: string
+  detail: string
+  progress: number
+  steps: QuestStep[]
+}
+
+export type Seo = {
+  title: string
+  description: string
+  domain: string
+  ogImage: string
+}
+
+export type Hero = {
+  name: string
+  handle: string
+  role: string
+  level: number
+  location: string
+  status: string
+  tagline: string
+  stats: HeroStat[]
+}
+
+export type About = {
+  paragraphs: string[]
+  facts: Fact[]
+  quest: Quest
+}
+
+export type Loadout = {
+  skills: Skill[]
+  stats: Stat[]
+  traits: string[]
+}
+
+export type Contact = {
+  email: string
+  socials: Social[]
+}
+
+export type Footer = {
+  copyright: string
+  note: string
+  tech: string
+  backToTop: string
+}
+
+export type Site = Hero & {
+  email: string
+  socials: Social[]
+}
+
+export type SiteContent = {
+  seo: Seo
+  hero: Hero
+  about: About
+  projects: Project[]
+  loadout: Loadout
+  contact: Contact
+  footer: Footer
+}
+
+const asRecord = (value: unknown): Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+
+const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
+
+const asText = (value: unknown, fallback = ''): string =>
+  typeof value === 'string' ? value : fallback
+
+const asTextList = (value: unknown): string[] =>
+  asList(value).filter((item): item is string => typeof item === 'string')
+
+const asNumber = (value: unknown, fallback = 0): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : fallback
+
+const asInt = (value: unknown, fallback = 0): number => Math.round(asNumber(value, fallback))
+
+const asPercent = (value: unknown, fallback = 0): number =>
+  Math.min(100, Math.max(0, asInt(value, fallback)))
+
+const asBoolean = (value: unknown, fallback = false): boolean =>
+  typeof value === 'boolean' ? value : fallback
+
+const raw = siteJson as unknown
+const root = asRecord(raw)
+
+const rawSeo = asRecord(root.seo)
+const rawHero = asRecord(root.hero)
+const rawAbout = asRecord(root.about)
+const rawQuest = asRecord(rawAbout.quest)
+const rawLoadout = asRecord(root.loadout)
+const rawContact = asRecord(root.contact)
+const rawFooter = asRecord(root.footer)
+
+const heroName = asText(rawHero.name, 'YOUR NAME')
+const domain = asText(rawSeo.domain, 'https://your-domain.example').replace(/\/+$/, '')
+const ogImage = asText(rawSeo.ogImage, '/images/og.png')
+
+const socials: Social[] = asList(rawContact.socials)
+  .map((item) => {
+    const social = asRecord(item)
+    return {
+      label: asText(social.label),
+      value: asText(social.value),
+      href: asText(social.href),
+    }
+  })
+  .filter((social) => social.href !== '')
+
+const heroStats: HeroStat[] = asList(rawHero.stats)
+  .map((item) => {
+    const stat = asRecord(item)
+    return { label: asText(stat.label), value: asText(stat.value) }
+  })
+  .filter((stat) => stat.label !== '' || stat.value !== '')
+
+const facts: Fact[] = asList(rawAbout.facts)
+  .map((item) => {
+    const fact = asRecord(item)
+    return { label: asText(fact.label), value: asText(fact.value) }
+  })
+  .filter((fact) => fact.label !== '' || fact.value !== '')
+
+const questSteps: QuestStep[] = asList(rawQuest.steps)
+  .map((item) => {
+    const step = asRecord(item)
+    return { text: asText(step.text), done: asBoolean(step.done) }
+  })
+  .filter((step) => step.text !== '')
+
+const projectList: Project[] = asList(root.projects)
+  .map((item) => {
+    const project = asRecord(item)
+    return {
+      code: asText(project.code),
+      title: asText(project.title),
+      summary: asText(project.summary),
+      tags: asTextList(project.tags),
+      rarity: asText(project.rarity),
+      year: asText(project.year),
+      href: asText(project.href),
+    }
+  })
+  .filter((project) => project.title !== '' || project.summary !== '')
+
+const skillList: Skill[] = asList(rawLoadout.skills)
+  .map((item) => {
+    const skill = asRecord(item)
+    return {
+      slot: asText(skill.slot),
+      name: asText(skill.name),
+      level: asPercent(skill.level),
+    }
+  })
+  .filter((skill) => skill.slot !== '' || skill.name !== '')
+
+const loadoutStats: Stat[] = asList(rawLoadout.stats)
+  .map((item) => {
+    const stat = asRecord(item)
+    return { label: asText(stat.label), value: asPercent(stat.value) }
+  })
+  .filter((stat) => stat.label !== '')
+
+const traitList = asTextList(rawLoadout.traits).filter((trait) => trait !== '')
+
+export const seo: Seo = {
+  title: asText(rawSeo.title, `${heroName} // PORTFOLIO`),
+  description: asText(rawSeo.description),
+  domain,
+  ogImage,
+}
+
+export const hero: Hero = {
+  name: heroName,
+  handle: asText(rawHero.handle),
+  role: asText(rawHero.role),
+  level: Math.max(0, asInt(rawHero.level)),
+  location: asText(rawHero.location),
+  status: asText(rawHero.status),
+  tagline: asText(rawHero.tagline),
+  stats: heroStats,
+}
+
+export const about: About = {
+  paragraphs: asTextList(rawAbout.paragraphs).filter((paragraph) => paragraph !== ''),
+  facts,
   quest: {
-    title: '主线任务：找到下一支队伍',
-    detail: '占位文案：正在寻找 [职位 / 合作方向]，偏好 [远程 / 城市]，可到岗时间 [随时]。',
-    progress: 60,
-    steps: [
-      { text: '整理作品集与项目复盘', done: true },
-      { text: '开放合作档期（占位）', done: true },
-      { text: '等待你的组队邀请', done: false },
-    ],
+    title: asText(rawQuest.title),
+    detail: asText(rawQuest.detail),
+    progress: asPercent(rawQuest.progress),
+    steps: questSteps,
   },
 }
 
-export const projects: Project[] = [
-  {
-    code: '01',
-    title: 'PROJECT_01 · DASH',
-    summary:
-      '占位项目简介：一句话说明它解决了什么问题、你负责哪部分、结果如何。建议 40–60 字，卡片里读起来刚好。',
-    tags: ['React', 'TypeScript', 'WebGL'],
-    rarity: 'LEGENDARY',
-    year: '2026',
-    href: 'https://github.com/your-handle', // TODO
-  },
-  {
-    code: '02',
-    title: 'PROJECT_02 · PIXEL QUEST',
-    summary: '占位项目简介：可以是 Side Project、开源库或一次性能优化，写清你的贡献与可验证的结果。',
-    tags: ['Node.js', 'PostgreSQL', 'Docker'],
-    rarity: 'EPIC',
-    year: '2025',
-    href: 'https://github.com/your-handle', // TODO
-  },
-  {
-    code: '03',
-    title: 'PROJECT_03 · API ARENA',
-    summary: '占位项目简介：第三个项目。没有链接就换成仓库地址或 Case Study，别留空链接。',
-    tags: ['Go', 'Redis', 'K8s'],
-    rarity: 'RARE',
-    year: '2025',
-    href: 'https://github.com/your-handle', // TODO
-  },
-  {
-    code: '04',
-    title: 'PROJECT_04 · OPEN WORLD',
-    summary: '占位项目简介：第四个位置可以放实验性项目、设计稿或正在做的事，同样标注清楚状态。',
-    tags: ['Vite', 'Tailwind', 'TypeScript'],
-    rarity: 'RARE',
-    year: '2024',
-    href: 'https://github.com/your-handle', // TODO
-  },
-]
+export const projects: Project[] = projectList
 
-export const skills: Skill[] = [
-  { slot: 'UI', name: 'TypeScript / React', level: 92 },
-  { slot: 'FX', name: 'Tailwind / CSS', level: 86 },
-  { slot: 'API', name: 'Node.js / Go', level: 78 },
-  { slot: 'DB', name: 'PostgreSQL / Redis', level: 74 },
-  { slot: 'CI', name: 'Docker / Actions', level: 68 },
-  { slot: 'DES', name: 'Figma / 设计系统', level: 72 },
-]
+export const loadout: Loadout = {
+  skills: skillList,
+  stats: loadoutStats,
+  traits: traitList,
+}
 
-export const stats: Stat[] = [
-  { label: 'FRONTEND', value: 92 },
-  { label: 'BACKEND', value: 78 },
-  { label: 'DEVOPS', value: 66 },
-  { label: 'DESIGN', value: 72 },
-]
+export const contact: Contact = {
+  email: asText(rawContact.email),
+  socials,
+}
 
-export const traits = ['异步沟通', '细节控', '快速交付', '愿意写文档']
+export const footer: Footer = {
+  copyright: asText(rawFooter.copyright, `© 2026 ${heroName}`),
+  note: asText(rawFooter.note, 'PRESS START TO BUILD'),
+  tech: asText(rawFooter.tech, 'VITE + REACT + TAILWIND'),
+  backToTop: asText(rawFooter.backToTop, 'BACK TO TOP ↑'),
+}
+
+export const content: SiteContent = {
+  seo,
+  hero,
+  about,
+  projects: projectList,
+  loadout,
+  contact,
+  footer,
+}
+
+export const site: Site = {
+  ...hero,
+  email: contact.email,
+  socials: contact.socials,
+}
+
+export const skills = loadout.skills
+export const stats = loadout.stats
+export const traits = loadout.traits
