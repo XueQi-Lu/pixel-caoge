@@ -42,7 +42,7 @@ npm run typecheck  # 只做类型检查
 ```text
 dist/
 ├── index.html
-├── favicon.svg
+├── favicon.png
 ├── images/
 │   ├── og.png             # 1200×630 分享图
 │   └── avatar.jpg         # 1024×1024 头像
@@ -212,7 +212,7 @@ personal-site/
 ├── content/
 │   └── site.json           # ← 所有可编辑内容
 ├── public/
-│   ├── favicon.svg
+│   ├── favicon.png
 │   ├── images/
 │   │   ├── og.png          # 1200×630 分享图
 │   │   └── avatar.jpg      # 1024×1024 头像，Hero 卡片内引用
