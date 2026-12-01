@@ -1,5 +1,4 @@
 import { site } from '../content'
-import { PixelAvatar } from './PixelAvatar'
 
 const BINARY = Array.from({ length: 120 }, (_, row) =>
   Array.from({ length: 110 }, (_, col) => ((row * 31 + col * 17 + row * col) % 3 === 0 ? '1' : '0')).join(
@@ -29,9 +28,15 @@ export function PlayerCard() {
       </div>
 
       <div className="p-4 sm:p-5">
-        <div className="relative overflow-hidden border-2 border-white bg-ash">
+        <div className="group relative overflow-hidden border-2 border-white bg-ash">
           <div className="grid-surface absolute inset-0 opacity-60" aria-hidden="true" />
-          <PixelAvatar className="relative mx-auto h-40 w-40 sm:h-44 sm:w-44" />
+          <img
+            src="/images/avatar.jpg"
+            alt="Lu Xueqi 的头像"
+            width={512}
+            height={512}
+            className="relative mx-auto h-40 w-40 object-cover grayscale transition duration-300 group-hover:grayscale-0 sm:h-44 sm:w-44"
+          />
           <span className="absolute left-2 top-2 text-[9px] uppercase tracking-[0.2em] text-white/60">
             ID: 0001
           </span>
