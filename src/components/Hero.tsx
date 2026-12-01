@@ -1,10 +1,12 @@
 import { site } from '../content'
 
-const BINARY = Array.from({ length: 120 }, (_, row) =>
-  Array.from({ length: 110 }, (_, col) => ((row * 31 + col * 17 + row * col) % 3 === 0 ? '1' : '0')).join(
-    '',
-  ),
-).join('\n')
+// 一整块不插行尾符的字符流：交给 .binary-field 的 break-all 铺满任意视口宽度。
+// JetBrains Mono 在 11px 下字符宽 6.6px、行高 15.95px，5 万字符够铺满 3840 宽的首屏。
+const BINARY = Array.from({ length: 50000 }, (_, i) => {
+  const row = Math.floor(i / 110)
+  const col = i % 110
+  return (row * 31 + col * 17 + row * col) % 3 === 0 ? '1' : '0'
+}).join('')
 
 function BinaryField() {
   return (
