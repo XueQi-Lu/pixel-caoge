@@ -35,7 +35,7 @@ export function PlayerCard() {
             alt={`${site.name} 的头像`}
             width={512}
             height={512}
-            className="relative mx-auto h-40 w-40 object-cover grayscale transition duration-300 group-hover:grayscale-0 sm:h-44 sm:w-44"
+            className="relative block aspect-square w-full object-cover grayscale transition duration-300 group-hover:grayscale-0"
           />
           <span className="absolute left-2 top-2 text-[9px] uppercase tracking-[0.2em] text-white/60">
             ID: 0001
