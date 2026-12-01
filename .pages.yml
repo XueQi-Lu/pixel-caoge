@@ -92,7 +92,7 @@ content:
             type: image
             required: true
             default: /images/avatar.jpg
-            description: 建议 512×512 正方形 JPG/PNG；默认黑白呈现，鼠标悬停恢复彩色。
+            description: 建议 1024×1024 正方形 JPG/PNG；卡片按框裁切，非正方形会被居中裁方。默认黑白呈现，鼠标悬停恢复彩色。
             options:
               media: images
           - name: stats

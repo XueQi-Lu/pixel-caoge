@@ -45,7 +45,7 @@ dist/
 ├── favicon.svg
 ├── images/
 │   ├── og.png             # 1200×630 分享图
-│   └── avatar.jpg         # 512×512 头像
+│   └── avatar.jpg         # 1024×1024 头像
 ├── robots.txt
 ├── sitemap.xml
 ├── _headers               # Cloudflare Pages 缓存 / 安全头
@@ -215,7 +215,7 @@ personal-site/
 │   ├── favicon.svg
 │   ├── images/
 │   │   ├── og.png          # 1200×630 分享图
-│   │   └── avatar.jpg      # 512×512 头像，Hero 卡片内引用
+│   │   └── avatar.jpg      # 1024×1024 头像，Hero 卡片内引用
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   ├── _headers            # 缓存与安全头
