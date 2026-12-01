@@ -1,12 +1,8 @@
+import { binaryChars } from '../binary'
 import { footer } from '../content'
 
-// 和 Hero 的底纹一样用连续字符流：分行拼会在每行硬换行，只铺到 160×6.6px ≈ 1056px。
 // 11px 等宽、行高 15.95px，80px 高的条只露出 5 行，6000 字符够铺到 3840 宽。
-const BINARY = Array.from({ length: 6000 }, (_, i) => {
-  const row = Math.floor(i / 160)
-  const col = i % 160
-  return (row * 13 + col * 7) % 3 === 0 ? '1' : '0'
-}).join('')
+const BINARY = binaryChars(6000)
 
 export function Footer() {
   return (

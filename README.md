@@ -225,6 +225,7 @@ personal-site/
     ├── App.tsx             # skip link、固定导航、主内容偏移
     ├── index.css           # 字体、窗口卡片、reveal、二进制底纹
     ├── content.ts          # 读取 site.json + 类型化兜底
+    ├── binary.ts           # 二进制底纹的字符源（逐位哈希，避免线性公式产生整行同值）
     └── components/
         ├── TopBar.tsx      # 滚动反色品牌块、移动端菜单
         ├── Hero.tsx        # Hero + PlayerCard + Ticker
