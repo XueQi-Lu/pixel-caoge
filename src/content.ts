@@ -77,10 +77,12 @@ export type Loadout = {
   skills: Skill[]
   stats: Stat[]
   traits: string[]
+  note: string
 }
 
 export type Contact = {
   email: string
+  blurb: string
   socials: Social[]
 }
 
@@ -93,6 +95,7 @@ export type Footer = {
 
 export type Site = Hero & {
   email: string
+  blurb: string
   socials: Social[]
 }
 
@@ -101,6 +104,7 @@ export type SiteContent = {
   hero: Hero
   about: About
   projects: Project[]
+  projectsNote: string
   loadout: Loadout
   contact: Contact
   footer: Footer
@@ -242,15 +246,18 @@ export const about: About = {
 }
 
 export const projects: Project[] = projectList
+export const projectsNote: string = asText(root.projectsNote)
 
 export const loadout: Loadout = {
   skills: skillList,
   stats: loadoutStats,
   traits: traitList,
+  note: asText(rawLoadout.note),
 }
 
 export const contact: Contact = {
   email: asText(rawContact.email),
+  blurb: asText(rawContact.blurb),
   socials,
 }
 
@@ -266,6 +273,7 @@ export const content: SiteContent = {
   hero,
   about,
   projects: projectList,
+  projectsNote,
   loadout,
   contact,
   footer,
@@ -274,6 +282,7 @@ export const content: SiteContent = {
 export const site: Site = {
   ...hero,
   email: contact.email,
+  blurb: contact.blurb,
   socials: contact.socials,
 }
 

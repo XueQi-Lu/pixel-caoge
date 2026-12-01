@@ -6,7 +6,7 @@ export function Contact() {
   return (
     <section id="contact" className="section scroll-mt-24">
       <div className="shell">
-        <SectionHeading code="04" title="CO-OP" note="联系 · 一起开下一局 / 换成你的真实链接" />
+        <SectionHeading code="04" title="CO-OP" note="联系 · 一起开下一局 / 有任务直接丢过来" />
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
@@ -100,7 +100,7 @@ export function Contact() {
                     把需求丢过来。
                   </h3>
                   <p className="mt-4 text-xs leading-6 text-white/70">
-                    占位文案：写清你接受哪些类型的合作（全职 / 远程 / 外包）、一般多久回复，以及你希望对方在邮件里带什么信息。
+                    {site.blurb}
                   </p>
                 </div>
 

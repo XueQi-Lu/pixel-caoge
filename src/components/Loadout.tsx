@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { skills, stats, traits } from '../content'
+import { loadout, skills, stats, traits } from '../content'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
@@ -7,7 +7,7 @@ export function Loadout() {
   return (
     <section id="skills" className="section scroll-mt-24">
       <div className="shell">
-        <SectionHeading code="03" title="LOADOUT" note="技能 · 装备栏 / 换成你真正顺手的技术" />
+        <SectionHeading code="03" title="LOADOUT" note="技能 · 装备栏 / 只列真正顺手的那几样" />
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
@@ -59,7 +59,7 @@ export function Loadout() {
                   <span className="mr-2 text-white/40" aria-hidden="true">
                     //
                   </span>
-                  这里展示的是熟练度占位，别写「精通一切」；挑 5–8 个能聊深的技术就够。
+                  {loadout.note}
                 </p>
               </div>
             </div>

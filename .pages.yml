@@ -267,6 +267,13 @@ content:
             default: https://github.com/your-handle
             description: 仓库地址、线上地址或 Case Study 链接。
 
+      - name: projectsNote
+        label: 项目区收尾文案
+        type: text
+        required: true
+        default: "只放了五个，其余的在 github.com/ailciat 翻得到。按方向看：AI 玩法、Android、桌面工具、角色卡。"
+        description: 显示在项目卡片下方，用一句话说明筛选口径或还能在哪里看到更多。
+
       - name: loadout
         label: 技能 / Loadout
         type: object
@@ -344,6 +351,12 @@ content:
             list: true
             required: true
             default: [异步沟通, 细节控, 快速交付, 愿意写文档]
+          - name: note
+            label: 技能区说明
+            type: text
+            required: true
+            default: "熟练度按能不能讲清取舍来打，不是按会不会用。只列真正顺手的那几样，其余的在项目里看得见。"
+            description: 显示在技能槽下方，说明熟练度的口径是怎么定的。
 
       - name: contact
         label: 联系方式
@@ -355,6 +368,12 @@ content:
             type: string
             required: true
             default: you@example.com
+          - name: blurb
+            label: 合作说明
+            type: text
+            required: true
+            default: "接受远程与外包，也在找能一起把一个想法做到底的人。邮件里带上三件事：想做什么、现在卡在哪、期望时间线。"
+            description: 显示在右侧「AVAILABLE SLOT」卡片里，说明接受的合作类型与回复习惯。
           - name: socials
             label: 社交链接
             type: object

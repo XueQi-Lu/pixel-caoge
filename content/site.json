@@ -1,47 +1,51 @@
 {
   "seo": {
-    "title": "YOUR NAME // PORTFOLIO",
-    "description": "YOUR NAME — 全栈开发者个人作品集。项目、技能与联系方式集中在一页。占位描述，上线前替换成你自己的简介。",
+    "title": "Lu Xueqi // AI 玩法与工具 · 作品集",
+    "description": "Lu Xueqi（@ailciat）的个人作品集：会自己作息的 AI NPC 工具与门派经营演示、Android 投屏播放器、桌面视频提取工具、角色卡蒸馏。项目、技能与联系方式集中在一页。",
     "domain": "https://your-domain.example",
     "ogImage": "/images/og.png"
   },
   "hero": {
-    "name": "YOUR NAME",
-    "handle": "@your_handle",
-    "role": "FULL-STACK DEVELOPER",
-    "level": 24,
-    "location": "YOUR CITY / REMOTE",
-    "status": "OPEN TO WORK",
-    "tagline": "占位定位：一句话说清你是谁、在做什么。比如「把想法做成能跑起来的产品，前端、后端和一点点不该写的 shader」。",
+    "name": "Lu Xueqi",
+    "handle": "@ailciat",
+    "role": "AI GAMEPLAY & TOOLING",
+    "level": 27,
+    "location": "REMOTE / CN",
+    "status": "OPEN TO CO-OP",
+    "tagline": "把模型从 notebook 里拎出来，装进会自己走路、自己搭话、自己记仇的东西。前端、后端、Android，和一点点不该放进生产环境的 C#。",
     "stats": [
       {
         "label": "LEVEL",
-        "value": "24"
+        "value": "27"
       },
       {
-        "label": "QUESTS",
-        "value": "12"
+        "label": "REPOS",
+        "value": "05"
       },
       {
-        "label": "XP",
-        "value": "8.6K"
+        "label": "COMMITS",
+        "value": "464"
       }
     ]
   },
   "about": {
     "paragraphs": [
-      "你好，我是 YOUR NAME。这里是一段占位自我介绍：用两三句话说清你的身份、做过什么、现在在找什么。",
-      "第二段占位：可以写你的工作方式、偏好的技术栈，或者一个让人记住你的小细节。别写成简历，写得像一句 NPC 台词更贴合这个站点。",
-      "第三段占位（可删）：目前开放 [全职 / 远程 / 外包] 机会，欢迎带着具体问题来聊。"
+      "你好，我是 Lu Xueqi。写代码像练剑：先把最小可跑的一式打出来，再回头修身法。手上最主要的一个是 npc-agent——把玩家的一句话变成有记忆、有关系、可回放的 NPC 反应，游戏只负责把结果演出来。它跑起来的演示就是「云岫山门录」：一百多个 NPC 按自己的作息走动、搭话、记仇。",
+      "比起 demo，我更喜欢能长期用的东西：Android 上自己写的投屏播放器、桌面上点一次就下完 1080P 的 B 站工具、把小说原文蒸馏成真的会拒绝人的角色卡。栈偏 TypeScript、Kotlin 和 C#，模型只在确实需要时才请进来，进来了也得能被验证——不接受只在测试里成立的闭环。",
+      "名字取自《诛仙》，是同人笔名，与任何官方作品无关。目前开放合作与外包，欢迎带着具体问题来聊；「想做个有 NPC 的东西」也算问题。"
     ],
     "facts": [
       {
         "label": "BASE",
-        "value": "YOUR CITY"
+        "value": "REMOTE / CN"
       },
       {
         "label": "CLASS",
-        "value": "FULL-STACK"
+        "value": "AI GAMEPLAY"
+      },
+      {
+        "label": "SINCE",
+        "value": "2019"
       },
       {
         "label": "LANG",
@@ -49,20 +53,20 @@
       }
     ],
     "quest": {
-      "title": "主线任务：找到下一支队伍",
-      "detail": "占位文案：正在寻找 [职位 / 合作方向]，偏好 [远程 / 城市]，可到岗时间 [随时]。",
-      "progress": 60,
+      "title": "主线任务：让山门里的人自己活着",
+      "detail": "正在收尾 NPC 的真实闭环：移动、日结算、记忆都要从世界状态里长出来，而不是在脚本里演一遍给人看。同时开放新的合作档期，想做带角色、带记忆、能自主行动的系统可以直接来。",
+      "progress": 72,
       "steps": [
         {
-          "text": "整理作品集与项目复盘",
+          "text": "NPC 自主作息与日结算闭环打通",
           "done": true
         },
         {
-          "text": "开放合作档期（占位）",
+          "text": "城镇 / 门派双地图与九建筑冻结",
           "done": true
         },
         {
-          "text": "等待你的组队邀请",
+          "text": "补上演示视频与线上部署",
           "done": false
         }
       ]
@@ -71,138 +75,160 @@
   "projects": [
     {
       "code": "01",
-      "title": "PROJECT_01 · DASH",
-      "summary": "占位项目简介：一句话说明它解决了什么问题、你负责哪部分、结果如何。建议 40–60 字，卡片里读起来刚好。",
+      "title": "NPC-AGENT",
+      "summary": "可拆装的 AI NPC 工具：结构化回合、行动先过规则校验再改世界状态、按玩家分账的记忆与关系，trace 是哈希链所以能只读回放。八个模块能单换，最小三个就能一问一答。",
       "tags": [
-        "React",
         "TypeScript",
-        "WebGL"
+        "Node.js",
+        "LLM",
+        "CLI"
       ],
       "rarity": "LEGENDARY",
       "year": "2026",
-      "href": "https://github.com/your-handle"
+      "href": "https://github.com/ailciat/npc-agent"
     },
     {
       "code": "02",
-      "title": "PROJECT_02 · PIXEL QUEST",
-      "summary": "占位项目简介：可以是 Side Project、开源库或一次性能优化，写清你的贡献与可验证的结果。",
+      "title": "YUNXIU SECT",
+      "summary": "云岫山门录：npc-agent 的运行时演示。一百多个 NPC 按四时段自主作息，双地图、按段派遣、任务纪事，门派经营和叙事战役共用同一套世界状态。",
       "tags": [
-        "Node.js",
-        "PostgreSQL",
-        "Docker"
+        "JavaScript",
+        "Canvas",
+        "Game Loop"
       ],
       "rarity": "EPIC",
-      "year": "2025",
-      "href": "https://github.com/your-handle"
+      "year": "2026",
+      "href": "https://modelscope.cn/studios/awazas/npc-agent-sect"
     },
     {
       "code": "03",
-      "title": "PROJECT_03 · API ARENA",
-      "summary": "占位项目简介：第三个项目。没有链接就换成仓库地址或 Case Study，别留空链接。",
+      "title": "LUMEN PLAYER",
+      "summary": "Android 本地视频播放器，自己实现 DLNA/UPnP 设备发现与投屏。写它的理由很实际：不想再忍开屏广告、限速，和找不到本地源的播放器。",
       "tags": [
-        "Go",
-        "Redis",
-        "K8s"
+        "Kotlin",
+        "Android",
+        "UPnP"
       ],
       "rarity": "RARE",
-      "year": "2025",
-      "href": "https://github.com/your-handle"
+      "year": "2026",
+      "href": "https://github.com/ailciat/LumenPlayer"
     },
     {
       "code": "04",
-      "title": "PROJECT_04 · OPEN WORLD",
-      "summary": "占位项目简介：第四个位置可以放实验性项目、设计稿或正在做的事，同样标注清楚状态。",
+      "title": "BILI EXTRACTOR",
+      "summary": "桌面端 B 站视频 / 音频 / 封面提取工具，扫码登录、1080P 以上合并，全程本地运行不经过第三方。带核心库、桌面端、测试与自动更新四个工程。",
       "tags": [
-        "Vite",
-        "Tailwind",
-        "TypeScript"
+        "C#",
+        ".NET",
+        "FFmpeg"
       ],
       "rarity": "RARE",
-      "year": "2024",
-      "href": "https://github.com/your-handle"
+      "year": "2026",
+      "href": "https://github.com/ailciat/bili-extractor"
+    },
+    {
+      "code": "05",
+      "title": "ZHUXIAN CARDS",
+      "summary": "把《诛仙》原文语料蒸馏成 Agent Skill 包与 SillyTavern 角色卡。目标是让角色用自己的口吻拒绝人，而不是复述设定；同人二创，与官方无关。",
+      "tags": [
+        "Agent Skill",
+        "SillyTavern",
+        "语料蒸馏"
+      ],
+      "rarity": "EPIC",
+      "year": "2026",
+      "href": "https://github.com/ailciat/zhuxian-characters"
     }
   ],
+  "projectsNote": "只放了五个，其余的在 github.com/ailciat 翻得到。按方向看：AI 玩法、Android、桌面工具、角色卡。",
   "loadout": {
     "skills": [
       {
         "slot": "UI",
         "name": "TypeScript / React",
-        "level": 92
+        "level": 88
       },
       {
         "slot": "FX",
-        "name": "Tailwind / CSS",
+        "name": "Vite / Tailwind",
+        "level": 84
+      },
+      {
+        "slot": "AG",
+        "name": "LLM 编排 / Agent Skill",
         "level": 86
       },
       {
-        "slot": "API",
-        "name": "Node.js / Go",
-        "level": 78
-      },
-      {
-        "slot": "DB",
-        "name": "PostgreSQL / Redis",
+        "slot": "APP",
+        "name": "Kotlin / Android",
         "level": 74
       },
       {
-        "slot": "CI",
-        "name": "Docker / Actions",
-        "level": 68
+        "slot": "DSK",
+        "name": "C# / .NET",
+        "level": 72
       },
       {
-        "slot": "DES",
-        "name": "Figma / 设计系统",
-        "level": 72
+        "slot": "OPS",
+        "name": "Node.js / Actions",
+        "level": 66
       }
     ],
     "stats": [
       {
         "label": "FRONTEND",
-        "value": 92
+        "value": 88
       },
       {
-        "label": "BACKEND",
-        "value": 78
+        "label": "AGENT",
+        "value": 86
+      },
+      {
+        "label": "MOBILE",
+        "value": 74
       },
       {
         "label": "DEVOPS",
-        "value": 66
-      },
-      {
-        "label": "DESIGN",
-        "value": 72
+        "value": 62
       }
     ],
     "traits": [
-      "异步沟通",
-      "细节控",
-      "快速交付",
-      "愿意写文档"
-    ]
+      "先把最小一式跑通",
+      "不接受假闭环",
+      "愿意写文档",
+      "深夜提交选手"
+    ],
+    "note": "熟练度按能不能讲清取舍来打，不是按会不会用。只列真正顺手的那几样，其余的在项目里看得见。"
   },
   "contact": {
-    "email": "you@example.com",
+    "email": "hi@ailciat.dev",
+    "blurb": "接受远程与外包，也在找能一起把一个想法做到底的人。邮件里带上三件事：想做什么、现在卡在哪、期望时间线。一般一到两天内回；如果正在赶版本，会先说清什么时候能认真聊。",
     "socials": [
       {
         "label": "GITHUB",
-        "value": "github.com/your-handle",
-        "href": "https://github.com/your-handle"
+        "value": "github.com/ailciat",
+        "href": "https://github.com/ailciat"
       },
       {
-        "label": "X / TWITTER",
-        "value": "x.com/your-handle",
-        "href": "https://x.com/your-handle"
+        "label": "AI NPC 工具",
+        "value": "ailciat/npc-agent",
+        "href": "https://github.com/ailciat/npc-agent"
       },
       {
-        "label": "BILIBILI",
-        "value": "space.bilibili.com/000000",
-        "href": "https://space.bilibili.com/000000"
+        "label": "山门录演示",
+        "value": "modelscope.cn/studios",
+        "href": "https://modelscope.cn/studios/awazas/npc-agent-sect"
+      },
+      {
+        "label": "桌面工具",
+        "value": "ailciat/bili-extractor",
+        "href": "https://github.com/ailciat/bili-extractor"
       }
     ]
   },
   "footer": {
-    "copyright": "© 2026 Ailicat",
-    "note": "PRESS START TO BUILD",
+    "copyright": "© 2026 Lu Xueqi",
+    "note": "云气未散 · PRESS START",
     "tech": "VITE + REACT + TAILWIND",
     "backToTop": "BACK TO TOP ↑"
   }

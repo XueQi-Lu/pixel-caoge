@@ -1,4 +1,4 @@
-import { projects } from '../content'
+import { projects, projectsNote } from '../content'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
@@ -8,7 +8,7 @@ export function Projects() {
   return (
     <section id="projects" className="section scroll-mt-24">
       <div className="shell">
-        <SectionHeading code="02" title="MISSIONS" note="项目 · 已通关副本 / 替换成你的作品" />
+        <SectionHeading code="02" title="MISSIONS" note="项目 · 已通关副本 / 五个能跑起来的东西" />
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {projects.map((project, index) => (
@@ -72,7 +72,7 @@ export function Projects() {
           <span className="mr-2 text-white/40" aria-hidden="true">
             //
           </span>
-          还有更多副本没有列出？把这里的 4 张卡片换成你最想被看到的项目。
+          {projectsNote}
         </p>
       </div>
     </section>
