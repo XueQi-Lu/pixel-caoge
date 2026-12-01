@@ -10,7 +10,7 @@ export default {
         smoke: '#141414',
       },
       fontFamily: {
-        display: ['VT323', 'ui-monospace', 'monospace'],
+        display: ['VT323', '"Fusion Pixel 12px"', 'ui-monospace', 'monospace'],
         mono: ['"JetBrains Mono"', '"Fusion Pixel 12px"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       keyframes: {
