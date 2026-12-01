@@ -3,7 +3,7 @@
 黑白终端风格的个人作品集单页。纯静态构建，产物输出到 `dist/`，按「GitHub 仓库 → Cloudflare Pages 自动构建」的方式部署。
 
 - 纯黑底 + 纯白字，2px 白边、`rounded-lg` 窗口卡片，仿 mac 窗口条（白底 + 三个黑点）
-- 标题用 VT323（终端/CRT 字形），正文用 JetBrains Mono，均为自托管 woff2
+- 标题用 VT323（终端/CRT 字形），正文用 JetBrains Mono，中文落在 Fusion Pixel 像素字体上，均为自托管 woff2
 - `< SECTION />` 大标题、`❯` 提示符、二进制底纹、跑马灯、`[x]` 任务清单等游戏化细节
 - 单页：Hero / 关于 / 项目 / 技能 / 联系方式
 - 入场动画全部走 CSS + IntersectionObserver，无 Framer Motion
@@ -17,7 +17,7 @@
 | UI | React 19 + TypeScript |
 | 样式 | Tailwind CSS 3 + 少量自定义 CSS（窗口卡片、二进制底纹、跑马灯） |
 | 动效 | CSS transition/keyframes + IntersectionObserver |
-| 字体 | VT323 + JetBrains Mono（woff2 自托管，`font-display: swap`） |
+| 字体 | VT323 + JetBrains Mono + Fusion Pixel 12px（中文像素字，子集化 woff2 自托管，`font-display: swap`） |
 | 部署 | Cloudflare Pages（GitHub 自动构建） |
 
 ## 本地运行
@@ -52,6 +52,7 @@ dist/
 ├── fonts/
 │   ├── vt323-latin.woff2
 │   ├── jetbrains-mono-latin.woff2
+│   ├── fusion-pixel-12px-zh.woff2
 │   └── OFL-*.txt
 └── assets/
     ├── index-*.css
@@ -240,5 +241,16 @@ personal-site/
 
 - VT323：SIL Open Font License 1.1，见 `public/fonts/OFL-VT323.txt`
 - JetBrains Mono：SIL Open Font License 1.1，见 `public/fonts/OFL-JetBrainsMono.txt`
+- Fusion Pixel 12px Monospaced（缝合怪像素字体，[TakWolf/fusion-pixel-font](https://github.com/TakWolf/fusion-pixel-font)）：SIL Open Font License 1.1，见 `public/fonts/OFL-FusionPixel.txt`，并保留其三个上游字体的许可声明（`OFL-FusionPixel-ark-pixel.txt` / `-cubic-11.txt` / `-galmuri.txt`）
+
+`public/fonts/fusion-pixel-12px-zh.woff2` 不是官方原始文件，是按站内现有汉字子集化后的产物（389 字 / 14KB；官方 zh_hans 全量是 689KB）。文案里出现子集外的新字时，那个字会退回系统等宽字体，重新生成一次即可：
+
+```bash
+pip install fonttools brotli
+# 字符清单：扫描 content/site.json 与 src/**/*.{ts,tsx} 里的 CJK 码点，去重后存成文本文件
+python -m fontTools.subset <原始 fusion-pixel-*-zh_hans.otf.woff2> \
+  --text-file=<字符清单> --ignore-missing-unicodes --flavor=woff2 \
+  --output-file=public/fonts/fusion-pixel-12px-zh.woff2
+```
 
 视觉方向参考了 [nuonuo-888/token-template](https://github.com/nuonuo-888/token-template)（ISC）的黑白终端语言；未复制其代码、文案或素材，字体也已替换为上述 OFL 字体。
