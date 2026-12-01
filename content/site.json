@@ -14,9 +14,18 @@
     "status": "OPEN TO WORK",
     "tagline": "占位定位：一句话说清你是谁、在做什么。比如「把想法做成能跑起来的产品，前端、后端和一点点不该写的 shader」。",
     "stats": [
-      { "label": "LEVEL", "value": "24" },
-      { "label": "QUESTS", "value": "12" },
-      { "label": "XP", "value": "8.6K" }
+      {
+        "label": "LEVEL",
+        "value": "24"
+      },
+      {
+        "label": "QUESTS",
+        "value": "12"
+      },
+      {
+        "label": "XP",
+        "value": "8.6K"
+      }
     ]
   },
   "about": {
@@ -26,18 +35,36 @@
       "第三段占位（可删）：目前开放 [全职 / 远程 / 外包] 机会，欢迎带着具体问题来聊。"
     ],
     "facts": [
-      { "label": "BASE", "value": "YOUR CITY" },
-      { "label": "CLASS", "value": "FULL-STACK" },
-      { "label": "LANG", "value": "ZH / EN" }
+      {
+        "label": "BASE",
+        "value": "YOUR CITY"
+      },
+      {
+        "label": "CLASS",
+        "value": "FULL-STACK"
+      },
+      {
+        "label": "LANG",
+        "value": "ZH / EN"
+      }
     ],
     "quest": {
       "title": "主线任务：找到下一支队伍",
       "detail": "占位文案：正在寻找 [职位 / 合作方向]，偏好 [远程 / 城市]，可到岗时间 [随时]。",
       "progress": 60,
       "steps": [
-        { "text": "整理作品集与项目复盘", "done": true },
-        { "text": "开放合作档期（占位）", "done": true },
-        { "text": "等待你的组队邀请", "done": false }
+        {
+          "text": "整理作品集与项目复盘",
+          "done": true
+        },
+        {
+          "text": "开放合作档期（占位）",
+          "done": true
+        },
+        {
+          "text": "等待你的组队邀请",
+          "done": false
+        }
       ]
     }
   },
@@ -46,7 +73,11 @@
       "code": "01",
       "title": "PROJECT_01 · DASH",
       "summary": "占位项目简介：一句话说明它解决了什么问题、你负责哪部分、结果如何。建议 40–60 字，卡片里读起来刚好。",
-      "tags": ["React", "TypeScript", "WebGL"],
+      "tags": [
+        "React",
+        "TypeScript",
+        "WebGL"
+      ],
       "rarity": "LEGENDARY",
       "year": "2026",
       "href": "https://github.com/your-handle"
@@ -55,7 +86,11 @@
       "code": "02",
       "title": "PROJECT_02 · PIXEL QUEST",
       "summary": "占位项目简介：可以是 Side Project、开源库或一次性能优化，写清你的贡献与可验证的结果。",
-      "tags": ["Node.js", "PostgreSQL", "Docker"],
+      "tags": [
+        "Node.js",
+        "PostgreSQL",
+        "Docker"
+      ],
       "rarity": "EPIC",
       "year": "2025",
       "href": "https://github.com/your-handle"
@@ -64,7 +99,11 @@
       "code": "03",
       "title": "PROJECT_03 · API ARENA",
       "summary": "占位项目简介：第三个项目。没有链接就换成仓库地址或 Case Study，别留空链接。",
-      "tags": ["Go", "Redis", "K8s"],
+      "tags": [
+        "Go",
+        "Redis",
+        "K8s"
+      ],
       "rarity": "RARE",
       "year": "2025",
       "href": "https://github.com/your-handle"
@@ -73,7 +112,11 @@
       "code": "04",
       "title": "PROJECT_04 · OPEN WORLD",
       "summary": "占位项目简介：第四个位置可以放实验性项目、设计稿或正在做的事，同样标注清楚状态。",
-      "tags": ["Vite", "Tailwind", "TypeScript"],
+      "tags": [
+        "Vite",
+        "Tailwind",
+        "TypeScript"
+      ],
       "rarity": "RARE",
       "year": "2024",
       "href": "https://github.com/your-handle"
@@ -81,20 +124,61 @@
   ],
   "loadout": {
     "skills": [
-      { "slot": "UI", "name": "TypeScript / React", "level": 92 },
-      { "slot": "FX", "name": "Tailwind / CSS", "level": 86 },
-      { "slot": "API", "name": "Node.js / Go", "level": 78 },
-      { "slot": "DB", "name": "PostgreSQL / Redis", "level": 74 },
-      { "slot": "CI", "name": "Docker / Actions", "level": 68 },
-      { "slot": "DES", "name": "Figma / 设计系统", "level": 72 }
+      {
+        "slot": "UI",
+        "name": "TypeScript / React",
+        "level": 92
+      },
+      {
+        "slot": "FX",
+        "name": "Tailwind / CSS",
+        "level": 86
+      },
+      {
+        "slot": "API",
+        "name": "Node.js / Go",
+        "level": 78
+      },
+      {
+        "slot": "DB",
+        "name": "PostgreSQL / Redis",
+        "level": 74
+      },
+      {
+        "slot": "CI",
+        "name": "Docker / Actions",
+        "level": 68
+      },
+      {
+        "slot": "DES",
+        "name": "Figma / 设计系统",
+        "level": 72
+      }
     ],
     "stats": [
-      { "label": "FRONTEND", "value": 92 },
-      { "label": "BACKEND", "value": 78 },
-      { "label": "DEVOPS", "value": 66 },
-      { "label": "DESIGN", "value": 72 }
+      {
+        "label": "FRONTEND",
+        "value": 92
+      },
+      {
+        "label": "BACKEND",
+        "value": 78
+      },
+      {
+        "label": "DEVOPS",
+        "value": 66
+      },
+      {
+        "label": "DESIGN",
+        "value": 72
+      }
     ],
-    "traits": ["异步沟通", "细节控", "快速交付", "愿意写文档"]
+    "traits": [
+      "异步沟通",
+      "细节控",
+      "快速交付",
+      "愿意写文档"
+    ]
   },
   "contact": {
     "email": "you@example.com",
@@ -117,7 +201,7 @@
     ]
   },
   "footer": {
-    "copyright": "© 2026 YOUR NAME",
+    "copyright": "© 2026 Ailicat",
     "note": "PRESS START TO BUILD",
     "tech": "VITE + REACT + TAILWIND",
     "backToTop": "BACK TO TOP ↑"
