@@ -6,51 +6,42 @@ const GLYPHS = ['</>', '//', '{}', '[]'] as const
 
 export function Projects() {
   return (
-    <section id="projects" className="scroll-mt-20 border-t border-line/50 py-20 sm:py-24">
+    <section id="projects" className="section scroll-mt-24">
       <div className="shell">
         <SectionHeading code="02" title="MISSIONS" note="项目 · 已通关副本 / 替换成你的作品" />
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {projects.map((project, index) => (
-            <Reveal key={project.code} delay={index * 0.06} className="h-full">
-              <article className="panel mission-card group flex h-full flex-col overflow-hidden">
-                <div className="relative h-40 overflow-hidden border-b border-line/70 bg-[#080b14]">
-                  <div className="grid-surface absolute inset-0 opacity-70" aria-hidden="true" />
-                  <div className="hatch absolute inset-0 opacity-60" aria-hidden="true" />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background: `radial-gradient(120% 90% at 12% 0%, ${project.tint}26, transparent 62%)`,
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className="absolute inset-0 grid place-items-center font-pixel text-2xl sm:text-3xl"
-                    style={{ color: `${project.tint}3d` }}
-                    aria-hidden="true"
-                  >
-                    {GLYPHS[index % GLYPHS.length]}
-                  </span>
-                  <span className="absolute right-4 top-3 font-pixel text-5xl text-white/[0.06]">
-                    {project.code}
-                  </span>
-                  <span
-                    className="tag absolute left-4 top-4 bg-void/60"
-                    style={{ borderColor: `${project.tint}66`, color: project.tint }}
-                  >
-                    {project.rarity}
-                  </span>
-                  <span className="absolute bottom-3 left-4 font-pixel text-[8px] tracking-[0.18em] text-muted">
-                    MISSION {project.code} / {project.year}
-                  </span>
-                  <div className="sweep" aria-hidden="true" />
+            <Reveal key={project.code} delay={index * 60} className="h-full">
+              <article className="window card-lift group flex h-full flex-col">
+                <div className="window-bar">
+                  <div className="window-dots" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <span className="window-title">mission_{project.code}.md</span>
+                  <span className="shrink-0 text-[10px] font-bold">{project.year}</span>
                 </div>
 
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <h3 className="text-base font-semibold tracking-wide text-ink transition-colors group-hover:text-neon">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="tag border-white/60 text-white">{project.rarity}</span>
+                    <span
+                      className="display text-3xl leading-none text-white/20 transition-colors group-hover:text-white/40"
+                      aria-hidden="true"
+                    >
+                      {GLYPHS[index % GLYPHS.length]}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 text-base font-bold tracking-wide text-white">
+                    <span className="mr-2 text-white/40" aria-hidden="true">
+                      ❯
+                    </span>
                     {project.title}
                   </h3>
-                  <p className="mt-2 flex-1 text-[13px] leading-6 text-muted">{project.summary}</p>
+                  <p className="mt-2 flex-1 text-[13px] leading-6 text-white/70">{project.summary}</p>
 
                   <ul className="mt-4 flex flex-wrap gap-1.5">
                     {project.tags.map((tag) => (
@@ -64,10 +55,10 @@ export function Projects() {
                     href={project.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-5 inline-flex w-fit items-center gap-2 font-pixel text-[9px] uppercase tracking-[0.14em] text-neon/90 hover:text-neon"
+                    className="mt-5 inline-flex min-h-[44px] w-fit items-center gap-2 border-t border-white/15 pt-2 text-[10px] uppercase tracking-[0.18em] text-white/80 transition-colors hover:text-white"
                   >
                     VIEW MISSION
-                    <span className="transition-transform duration-200 group-hover:translate-x-1">
+                    <span className="arrow-shift" aria-hidden="true">
                       →
                     </span>
                   </a>
@@ -77,8 +68,11 @@ export function Projects() {
           ))}
         </div>
 
-        <p className="mt-6 text-[11px] text-muted">
-          <span className="text-neon">//</span> 还有更多副本没有列出？把这里的 4 张卡片换成你最想被看到的项目。
+        <p className="mt-6 text-[11px] text-white/60">
+          <span className="mr-2 text-white/40" aria-hidden="true">
+            //
+          </span>
+          还有更多副本没有列出？把这里的 4 张卡片换成你最想被看到的项目。
         </p>
       </div>
     </section>

@@ -4,48 +4,36 @@ export default {
   theme: {
     extend: {
       colors: {
-        void: '#06070c',
-        panel: '#0c101b',
-        panel2: '#111524',
-        line: '#243052',
-        ink: '#e8efff',
-        muted: '#8b9ac4',
-        neon: '#5ef2ff',
-        magenta: '#ff3ea5',
-        lime: '#b8ff3d',
-        amber: '#ffc857',
+        void: '#000000',
+        paper: '#ffffff',
+        ash: '#0a0a0a',
+        smoke: '#141414',
       },
       fontFamily: {
-        pixel: ['"Press Start 2P"', 'ui-monospace', 'monospace'],
+        display: ['VT323', 'ui-monospace', 'monospace'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-      },
-      boxShadow: {
-        neon: '0 0 0 1px rgba(94,242,255,.35), 0 0 28px -8px rgba(94,242,255,.5)',
-        'neon-strong': '0 0 0 1px rgba(94,242,255,.6), 0 0 42px -6px rgba(94,242,255,.55)',
       },
       keyframes: {
         blink: {
           '0%, 49%': { opacity: '1' },
           '50%, 100%': { opacity: '0' },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-8px)' },
+        'fade-up': {
+          from: { opacity: '0', transform: 'translateY(16px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
         },
-        marquee: {
+        ticker: {
           from: { transform: 'translateX(0)' },
           to: { transform: 'translateX(-50%)' },
         },
-        'dot-pulse': {
-          '0%, 100%': { boxShadow: '0 0 0 0 rgba(184,255,61,.55)' },
-          '50%': { boxShadow: '0 0 0 5px rgba(184,255,61,0)' },
+        drift: {
+          '0%, 100%': { transform: 'translateY(-2%)' },
+          '50%': { transform: 'translateY(2%)' },
         },
       },
       animation: {
         blink: 'blink 1.1s step-end infinite',
-        float: 'float 6s ease-in-out infinite',
-        marquee: 'marquee 32s linear infinite',
-        'dot-pulse': 'dot-pulse 2.2s ease-in-out infinite',
+        'fade-up': 'fade-up .6s ease-out both',
       },
     },
   },

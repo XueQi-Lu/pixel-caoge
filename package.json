@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Game-styled personal portfolio, static build for Cloudflare Pages",
+  "description": "Monochrome terminal-styled personal portfolio, static build for Cloudflare Pages",
   "engines": {
     "node": ">=20.19.0 <23"
   },
@@ -14,7 +14,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "framer-motion": "^12.43.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

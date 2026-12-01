@@ -6,7 +6,7 @@
  * 2. site.email 与 site.socials 里的链接
  * 3. about.paragraphs / about.facts
  * 4. quest（当前主线任务）
- * 5. projects：标题、简介、标签、链接、配色
+ * 5. projects：标题、简介、标签、链接
  * 6. skills / stats / traits
  */
 
@@ -24,7 +24,6 @@ export type Project = {
   rarity: string
   year: string
   href: string
-  tint: string
 }
 
 export type Skill = {
@@ -39,7 +38,7 @@ export type Stat = {
 }
 
 export const site = {
-  name: 'YOUR NAME', // TODO: 换成你的名字（英文或拼音，像素字体只覆盖拉丁字符）
+  name: 'YOUR NAME', // TODO: 换成你的名字（英文或拼音，展示字体只覆盖拉丁字符）
   handle: '@your_handle', // TODO
   role: 'FULL-STACK DEVELOPER', // TODO
   level: 24, // TODO
@@ -75,7 +74,7 @@ export const site = {
 export const about = {
   paragraphs: [
     '你好，我是 YOUR NAME。这里是一段占位自我介绍：用两三句话说清你的身份、做过什么、现在在找什么。',
-    '第二段占位：可以写你的工作方式、偏好的技术栈，或者一个让人记住你的小细节。别写成简历，写成 NPC 台词更像这个站点。',
+    '第二段占位：可以写你的工作方式、偏好的技术栈，或者一个让人记住你的小细节。别写成简历，写得像一句 NPC 台词更贴合这个站点。',
     '第三段占位（可删）：目前开放 [全职 / 远程 / 外包] 机会，欢迎带着具体问题来聊。',
   ],
   facts: [
@@ -98,14 +97,13 @@ export const about = {
 export const projects: Project[] = [
   {
     code: '01',
-    title: 'PROJECT_01 · NEON DASH',
+    title: 'PROJECT_01 · DASH',
     summary:
       '占位项目简介：一句话说明它解决了什么问题、你负责哪部分、结果如何。建议 40–60 字，卡片里读起来刚好。',
     tags: ['React', 'TypeScript', 'WebGL'],
     rarity: 'LEGENDARY',
     year: '2026',
     href: 'https://github.com/your-handle', // TODO
-    tint: '#5ef2ff',
   },
   {
     code: '02',
@@ -115,7 +113,6 @@ export const projects: Project[] = [
     rarity: 'EPIC',
     year: '2025',
     href: 'https://github.com/your-handle', // TODO
-    tint: '#ff3ea5',
   },
   {
     code: '03',
@@ -125,23 +122,21 @@ export const projects: Project[] = [
     rarity: 'RARE',
     year: '2025',
     href: 'https://github.com/your-handle', // TODO
-    tint: '#b8ff3d',
   },
   {
     code: '04',
     title: 'PROJECT_04 · OPEN WORLD',
     summary: '占位项目简介：第四个位置可以放实验性项目、设计稿或正在做的事，同样标注清楚状态。',
-    tags: ['Vite', 'Tailwind', 'Framer Motion'],
+    tags: ['Vite', 'Tailwind', 'TypeScript'],
     rarity: 'RARE',
     year: '2024',
     href: 'https://github.com/your-handle', // TODO
-    tint: '#ffc857',
   },
 ]
 
 export const skills: Skill[] = [
   { slot: 'UI', name: 'TypeScript / React', level: 92 },
-  { slot: 'FX', name: 'Tailwind / Motion', level: 86 },
+  { slot: 'FX', name: 'Tailwind / CSS', level: 86 },
   { slot: 'API', name: 'Node.js / Go', level: 78 },
   { slot: 'DB', name: 'PostgreSQL / Redis', level: 74 },
   { slot: 'CI', name: 'Docker / Actions', level: 68 },

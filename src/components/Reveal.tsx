@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 type Props = {
   children: ReactNode
@@ -7,19 +6,44 @@ type Props = {
   className?: string
 }
 
-/** 统一的入场动效；prefers-reduced-motion 下直接显示，不做位移。 */
-export function Reveal({ children, delay = 0, className }: Props) {
-  const reduceMotion = useReducedMotion()
+/**
+ * CSS + IntersectionObserver 入场动画，替代 Framer Motion。
+ * prefers-reduced-motion 由 CSS 媒体查询直接兜底，不做位移。
+ */
+export function Reveal({ children, delay = 0, className = '' }: Props) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setVisible(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true)
+            observer.disconnect()
+          }
+        }
+      },
+      { rootMargin: '0px 0px -60px 0px', threshold: 0.05 },
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <motion.div
-      className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-70px' }}
-      transition={{ duration: 0.55, delay, ease: 'easeOut' }}
+    <div
+      ref={ref}
+      className={`reveal ${visible ? 'is-visible' : ''} ${className}`.trim()}
+      style={{ transitionDelay: visible ? `${delay}ms` : '0ms' }}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

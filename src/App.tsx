@@ -9,10 +9,11 @@ import { TopBar } from './components/TopBar'
 export default function App() {
   return (
     <>
-      <div className="scanlines pointer-events-none fixed inset-0 z-[60]" aria-hidden="true" />
-      <div className="vignette pointer-events-none fixed inset-0 z-[59]" aria-hidden="true" />
+      <a href="#main" className="skip-link">
+        跳到主内容
+      </a>
       <TopBar />
-      <main>
+      <main id="main" tabIndex={-1} className="pt-16 outline-none">
         <Hero />
         <About />
         <Projects />
