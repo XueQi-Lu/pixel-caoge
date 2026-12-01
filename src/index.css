@@ -18,10 +18,9 @@
   font-display: swap;
 }
 
-/* 子集只含站内现有汉字（14KB）；新增文案里的生僻字会退回系统等宽字体。 */
 @font-face {
   font-family: 'Fusion Pixel 12px';
-  src: url('/fonts/fusion-pixel-12px-zh.woff2') format('woff2');
+  src: url('/fonts/fusion-pixel-12px-mono-zh_hans.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

@@ -17,7 +17,7 @@
 | UI | React 19 + TypeScript |
 | 样式 | Tailwind CSS 3 + 少量自定义 CSS（窗口卡片、二进制底纹、跑马灯） |
 | 动效 | CSS transition/keyframes + IntersectionObserver |
-| 字体 | VT323 + JetBrains Mono + Fusion Pixel 12px（中文像素字，子集化 woff2 自托管，`font-display: swap`） |
+| 字体 | VT323 + JetBrains Mono + Fusion Pixel 12px（中文像素字，官方 zh_hans 全量 woff2 自托管，`font-display: swap`） |
 | 部署 | Cloudflare Pages（GitHub 自动构建） |
 
 ## 本地运行
@@ -52,7 +52,7 @@ dist/
 ├── fonts/
 │   ├── vt323-latin.woff2
 │   ├── jetbrains-mono-latin.woff2
-│   ├── fusion-pixel-12px-zh.woff2
+│   ├── fusion-pixel-12px-mono-zh_hans.woff2
 │   └── OFL-*.txt
 └── assets/
     ├── index-*.css
@@ -136,7 +136,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 
 ## 性能与无障碍
 
-- **字体**：`public/fonts/*.woff2` 自托管，`index.html` 里 preload，CSS 中 `font-display: swap`；不请求 Google Fonts CDN。
+- **字体**：`public/fonts/*.woff2` 自托管，CSS 中 `font-display: swap`；不请求 Google Fonts CDN。只有两个拉丁字体进 `index.html` preload，689KB 的中文像素字体不 preload（见「字体许可」）。
 - **动效**：无 Framer Motion；入场用 CSS class + IntersectionObserver，进度条用 CSS 变量 `--w`。
 - **低端机**：`prefers-reduced-motion: reduce` 下关闭入场位移、跑马灯、光标闪烁和过渡。
 - **对比度**：正文使用 `text-white/70` 及以上（黑底对比度 ≥ 7:1）；`white/40` 只用于装饰括号与分隔符。
@@ -243,14 +243,6 @@ personal-site/
 - JetBrains Mono：SIL Open Font License 1.1，见 `public/fonts/OFL-JetBrainsMono.txt`
 - Fusion Pixel 12px Monospaced（缝合怪像素字体，[TakWolf/fusion-pixel-font](https://github.com/TakWolf/fusion-pixel-font)）：SIL Open Font License 1.1，见 `public/fonts/OFL-FusionPixel.txt`，并保留其三个上游字体的许可声明（`OFL-FusionPixel-ark-pixel.txt` / `-cubic-11.txt` / `-galmuri.txt`）
 
-`public/fonts/fusion-pixel-12px-zh.woff2` 不是官方原始文件，是按站内现有汉字子集化后的产物（389 字 / 14KB；官方 zh_hans 全量是 689KB）。文案里出现子集外的新字时，那个字会退回系统等宽字体，重新生成一次即可：
-
-```bash
-pip install fonttools brotli
-# 字符清单：扫描 content/site.json 与 src/**/*.{ts,tsx} 里的 CJK 码点，去重后存成文本文件
-python -m fontTools.subset <原始 fusion-pixel-*-zh_hans.otf.woff2> \
-  --text-file=<字符清单> --ignore-missing-unicodes --flavor=woff2 \
-  --output-file=public/fonts/fusion-pixel-12px-zh.woff2
-```
+`public/fonts/fusion-pixel-12px-mono-zh_hans.woff2` 是官方 zh_hans 全量文件（689KB，37939 个码点），没有做子集化——`content/site.json` 里新增任何中文文案都直接是像素字，不需要重新生成。它刻意不进 `index.html` 的 preload：首屏只需要两个拉丁字体，提前拉 689KB 会挤掉 JS；中文先用系统等宽显示、字体到位后由 `font-display: swap` 替换，而 `/fonts/*` 的 immutable 缓存让这份文件只在首次访问下载。
 
 视觉方向参考了 [nuonuo-888/token-template](https://github.com/nuonuo-888/token-template)（ISC）的黑白终端语言；未复制其代码、文案或素材，字体也已替换为上述 OFL 字体。
