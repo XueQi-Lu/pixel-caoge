@@ -1,5 +1,6 @@
 import { binaryChars } from '../binary'
 import { footer } from '../content'
+import '../widgets/pixel-badges.css'
 
 // 11px 等宽、行高 15.95px，80px 高的条只露出 5 行，6000 字符够铺到 3840 宽。
 const BINARY = binaryChars(6000)
@@ -33,6 +34,29 @@ export function Footer() {
             </a>
           </div>
         </div>
+
+        {footer.badges.length > 0 ? (
+          <div className="pb-wrap mt-6 justify-center">
+            {footer.badges.map((badge) => (
+              <a
+                key={badge.href}
+                className="pb-badge"
+                href={badge.href}
+                target="_blank"
+                rel="noreferrer"
+                data-icon={badge.icon || undefined}
+                data-pattern={badge.pattern || undefined}
+                aria-label={badge.label || `${badge.top} ${badge.sub}`.trim()}
+              >
+                <span className="pb-icon" aria-hidden="true" />
+                <span className="pb-copy">
+                  <span className="pb-top">{badge.top}</span>
+                  <span className="pb-sub">{badge.sub}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : null}
       </div>
     </footer>
   )

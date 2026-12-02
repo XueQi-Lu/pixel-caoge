@@ -231,6 +231,32 @@
     "copyright": "© 2026 Lu Xueqi",
     "note": "云气未散 · PRESS START",
     "tech": "VITE + REACT + TAILWIND",
-    "backToTop": "BACK TO TOP ↑"
+    "backToTop": "BACK TO TOP ↑",
+    "badges": [
+      {
+        "top": "GITHUB",
+        "sub": "SOURCE",
+        "href": "https://github.com/ailciat/personal-site",
+        "label": "本站源码仓库",
+        "icon": "block",
+        "pattern": "grid"
+      },
+      {
+        "top": "VITE 7",
+        "sub": "STATIC BUILD",
+        "href": "https://vitejs.dev",
+        "label": "构建工具 Vite",
+        "icon": "stripes",
+        "pattern": "scan"
+      },
+      {
+        "top": "FUSION PIXEL",
+        "sub": "TAKWOLF",
+        "href": "https://github.com/TakWolf/fusion-pixel-font",
+        "label": "中文像素字体 Fusion Pixel",
+        "icon": "",
+        "pattern": "grid"
+      }
+    ]
   }
 }

@@ -439,3 +439,51 @@ content:
             type: string
             required: true
             default: "BACK TO TOP ↑"
+          - name: badges
+            label: 复古徽章（88×31）
+            type: object
+            list: true
+            default:
+              - top: GITHUB
+                sub: SOURCE
+                href: https://github.com/your-handle/personal-site
+                label: 本站源码仓库
+                icon: block
+                pattern: grid
+              - top: VITE 7
+                sub: STATIC BUILD
+                href: https://vitejs.dev
+                label: 构建工具 Vite
+                icon: stripes
+                pattern: scan
+            fields:
+              - name: top
+                label: 上行文字
+                type: string
+                required: true
+                default: VITE
+              - name: sub
+                label: 下行文字
+                type: string
+                required: true
+                default: STATIC BUILD
+              - name: href
+                label: 链接地址
+                type: string
+                required: true
+                default: https://vitejs.dev
+              - name: label
+                label: 无障碍名称
+                type: string
+                default: ""
+                description: 读屏时朗读的完整名称，留空则回退为「上行 + 下行」文字。
+              - name: icon
+                label: 像素图标
+                type: string
+                default: ""
+                description: 只认 stripes 或 block；留空用组件默认的网格方块。
+              - name: pattern
+                label: 文字区纹理
+                type: string
+                default: ""
+                description: 只认 grid 或 scan；留空不加纹理。

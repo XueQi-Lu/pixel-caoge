@@ -87,11 +87,21 @@ export type Contact = {
   socials: Social[]
 }
 
+export type Badge = {
+  top: string
+  sub: string
+  href: string
+  label: string
+  icon: string
+  pattern: string
+}
+
 export type Footer = {
   copyright: string
   note: string
   tech: string
   backToTop: string
+  badges: Badge[]
 }
 
 export type Site = Hero & {
@@ -139,6 +149,16 @@ const asBoolean = (value: unknown, fallback = false): boolean =>
 const asAsset = (value: unknown, fallback: string): string => {
   const text = asText(value).trim()
   return text === '' ? fallback : text.replace(/^\/?public\//, '/')
+}
+
+// 徽章的图标与纹理只认组件支持的几个取值，写错就退回组件默认样式。
+const asBadgeIcon = (value: unknown): string => {
+  const text = asText(value)
+  return text === 'stripes' || text === 'block' ? text : ''
+}
+const asBadgePattern = (value: unknown): string => {
+  const text = asText(value)
+  return text === 'grid' || text === 'scan' ? text : ''
 }
 
 const raw = siteJson as unknown
@@ -269,11 +289,26 @@ export const contact: Contact = {
   socials,
 }
 
+const footerBadges: Badge[] = asList(rawFooter.badges)
+  .map((item) => {
+    const badge = asRecord(item)
+    return {
+      top: asText(badge.top),
+      sub: asText(badge.sub),
+      href: asText(badge.href),
+      label: asText(badge.label),
+      icon: asBadgeIcon(badge.icon),
+      pattern: asBadgePattern(badge.pattern),
+    }
+  })
+  .filter((badge) => badge.href !== '' && (badge.top !== '' || badge.sub !== ''))
+
 export const footer: Footer = {
   copyright: asText(rawFooter.copyright, `© 2026 ${heroName}`),
   note: asText(rawFooter.note, 'PRESS START TO BUILD'),
   tech: asText(rawFooter.tech, 'VITE + REACT + TAILWIND'),
   backToTop: asText(rawFooter.backToTop, 'BACK TO TOP ↑'),
+  badges: footerBadges,
 }
 
 export const content: SiteContent = {
