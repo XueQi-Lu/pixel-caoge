@@ -1,18 +1,18 @@
 {
   "seo": {
-    "title": "陆雪琪的小站",
-    "description": "Lu Xueqi（@ailciat）的个人作品集：会自己作息的 AI NPC 工具与门派经营演示、Android 投屏播放器、桌面视频提取工具、角色卡蒸馏。项目、技能与联系方式集中在一页。",
+    "title": "陆雪琪的草阁",
+    "description": "陆雪琪（@ailciat）的个人作品集：会自己作息的 AI NPC 工具与门派经营演示、Android 投屏播放器、桌面视频提取工具、角色卡蒸馏。项目、技能与联系方式集中在一页。",
     "domain": "https://www.luxueqi.cc.cd",
     "ogImage": "/images/og.png"
   },
   "hero": {
-    "name": "Lu Xueqi",
+    "name": "陆雪琪",
     "handle": "@ailciat",
     "role": "AI GAMEPLAY & TOOLING",
     "level": 27,
-    "location": "REMOTE / CN",
+    "location": "重 庆 / 中 国",
     "status": "OPEN TO CO-OP",
-    "tagline": "把模型从 notebook 里拎出来，装进会自己走路、自己搭话、自己记仇的东西。前端、后端、Android，和一点点不该放进生产环境的 C#。",
+    "tagline": "九天玄刹，化为神雷；煌煌天威，以剑引之。\n前端、后端、Android，和一点点不该放进生产环境的 C#。",
     "avatar": "/images/avatar.jpg",
     "stats": [
       {
@@ -97,7 +97,7 @@
   ],
   "about": {
     "paragraphs": [
-      "你好，我是 Lu Xueqi。写代码像练剑：先把最小可跑的一式打出来，再回头修身法。手上最主要的一个是 npc-agent——把玩家的一句话变成有记忆、有关系、可回放的 NPC 反应，游戏只负责把结果演出来。它跑起来的演示就是「云岫山门录」：一百多个 NPC 按自己的作息走动、搭话、记仇。",
+      "你好，我是陆雪琪。写代码像练剑：先把最小可跑的一式打出来，再回头修身法。手上最主要的一个是 npc-agent——把玩家的一句话变成有记忆、有关系、可回放的 NPC 反应，游戏只负责把结果演出来。它跑起来的演示就是「云岫山门录」：一百多个 NPC 按自己的作息走动、搭话、记仇。",
       "比起 demo，我更喜欢能长期用的东西：Android 上自己写的投屏播放器、桌面上点一次就下完 1080P 的 B 站工具、把小说原文蒸馏成真的会拒绝人的角色卡。栈偏 TypeScript、Kotlin 和 C#，模型只在确实需要时才请进来，进来了也得能被验证——不接受只在测试里成立的闭环。",
       "名字取自《诛仙》，是同人笔名，与任何官方作品无关。目前开放合作与外包，欢迎带着具体问题来聊；「想做个有 NPC 的东西」也算问题。"
     ],
@@ -294,8 +294,8 @@
     ]
   },
   "footer": {
-    "copyright": "© 2026 Lu Xueqi",
-    "note": "云气未散 · PRESS START",
+    "copyright": "© 2026 陆雪琪",
+    "note": "天苍苍 · 地茫茫",
     "tech": "VITE + REACT + TAILWIND",
     "backToTop": "BACK TO TOP ↑",
     "badges": [
@@ -320,7 +320,6 @@
         "sub": "TAKWOLF",
         "href": "https://github.com/TakWolf/fusion-pixel-font",
         "label": "中文像素字体 Fusion Pixel",
-        "icon": "",
         "pattern": "grid"
       }
     ]
