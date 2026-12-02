@@ -274,6 +274,13 @@
   transform: translateX(4px);
 }
 
+/* ---------------------------------------------------------------- 图片交互 */
+
+.no-copy {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

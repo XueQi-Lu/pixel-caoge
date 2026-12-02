@@ -1,5 +1,8 @@
+import { useLayoutEffect, useRef } from 'react'
 import { binaryChars } from '../binary'
 import { site } from '../content'
+import '../widgets/typewriter.css'
+import '../widgets/typewriter.js'
 
 // 连续字符流、不插行尾符，交给 .binary-field 的 break-all 铺满宽度：
 // JetBrains Mono 在 11px 下字符宽 6.6px、行高 15.95px，5 万字符够铺到 3840 宽的首屏。
@@ -34,7 +37,9 @@ export function PlayerCard() {
             alt={`${site.name} 的头像`}
             width={1024}
             height={1024}
-            className="relative block aspect-square w-full object-cover grayscale transition duration-300 group-hover:grayscale-0"
+            draggable={false}
+            onContextMenu={(event) => event.preventDefault()}
+            className="no-copy relative block aspect-square w-full object-cover grayscale transition duration-300 group-hover:grayscale-0"
           />
           <span className="absolute left-2 top-2 text-[9px] uppercase tracking-[0.2em] text-white/60">
             ID: 0001
@@ -94,6 +99,17 @@ function Meter({ label, value, opacity }: { label: string; value: number; opacit
 }
 
 export function Hero() {
+  const typeRef = useRef<HTMLSpanElement>(null)
+
+  // mount() 会清空元素再逐字打印；用 useLayoutEffect 在浏览器绘制前接手，
+  // 否则完整标语会先闪一帧再被重打一遍。
+  useLayoutEffect(() => {
+    const el = typeRef.current
+    if (!el) return
+    const instance = window.Typewriter.mount(el, { lines: [site.tagline], speed: 22 })
+    return () => instance.destroy()
+  }, [])
+
   return (
     <section id="top" className="relative overflow-hidden border-b border-white/15">
       <BinaryField />
@@ -132,7 +148,16 @@ export function Hero() {
             <span>{site.location}</span>
           </p>
 
-          <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">{site.tagline}</p>
+          {/* 标语 71 个字符打完要占三行，留一份 invisible 副本撑住段落高度，
+              否则打字过程中下面的按钮会被一行行顶下去。 */}
+          <p className="relative mt-6 max-w-xl overflow-hidden text-sm leading-7 text-white/70 sm:text-base">
+            <span aria-hidden="true" className="invisible">
+              {site.tagline}
+            </span>
+            <span ref={typeRef} className="tw absolute inset-x-0 top-0">
+              {site.tagline}
+            </span>
+          </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#projects" className="btn btn-solid">
