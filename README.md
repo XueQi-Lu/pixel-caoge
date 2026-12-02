@@ -45,7 +45,8 @@ dist/
 ├── favicon.png
 ├── images/
 │   ├── og.png             # 1200×630 分享图
-│   └── avatar.jpg         # 1024×1024 头像
+│   ├── avatar.jpg         # 1024×1024 头像
+│   └── npc-*.webp         # 4 张 512×512 NPC 立绘
 ├── robots.txt
 ├── sitemap.xml
 ├── _headers               # Cloudflare Pages 缓存 / 安全头
@@ -69,6 +70,7 @@ dist/
 | --- | --- |
 | `seo` | 浏览器/分享标题、描述、站点域名、OG 图路径 |
 | `hero` | 姓名、handle、职位、等级、所在地、状态、一句话介绍、头像、首屏数据 |
+| `deck` | 首屏角色卡（玩家卡之外的 4 张）：卡号、角色名、身份、等级、三条属性名与数值、门路、所在地、立绘 |
 | `about` | 自我介绍段落数组、基本资料、当前主线任务（标题/说明/进度/步骤） |
 | `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接 |
 | `loadout` | 技能槽数组、属性数组、个人特质数组 |
@@ -101,7 +103,7 @@ npm run preview    # 预览 dist/
 日常改内容：
 
 1. 进入「站点内容」，表单按「站点与 SEO / 首屏 / 关于我 / 项目 / 技能 / 联系方式 / 页脚」分组。
-2. 修改文字、增删列表项；图片字段只有 `seo.ogImage`（分享图）和 `hero.avatar`（首屏头像）两个，上传后会存到 `public/images/`，页面里用 `/images/...` 引用。若后台写回的是 `public/images/...`，`src/content.ts` 的 `asAsset()` 会归一化成 `/images/...`。
+2. 修改文字、增删列表项；图片字段有三个——`seo.ogImage`（分享图）、`hero.avatar`（玩家卡头像）、`deck[].avatar`（每张角色卡的立绘）。上传后会存到 `public/images/`，页面里用 `/images/...` 引用。若后台写回的是 `public/images/...`，`src/content.ts` 的 `asAsset()` 会归一化成 `/images/...`。
 3. 点 **Save**（保存）→ Pages CMS 提交 commit → Cloudflare Pages 检测到新 commit 后自动构建发布。
 4. 到 Cloudflare Pages 的 Deployments 看构建状态，完成后刷新线上站点确认。
 
@@ -141,6 +143,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 - **低端机**：`prefers-reduced-motion: reduce` 下关闭入场位移、跑马灯、光标闪烁和过渡；打字机直接显示完整标语，阅读进度条退化为 2px 实心条。
 - **对比度**：正文使用 `text-white/70` 及以上（黑底对比度 ≥ 7:1）；`white/40` 只用于装饰括号与分隔符。
 - **键盘**：首个可聚焦元素是「跳到主内容」；所有交互元素有 2px 白色 `:focus-visible` 描边；命令面板 `Ctrl/⌘+K` 开合、方向键选择、Enter 跳转、Esc 关闭，根节点带 `role="dialog"` 与 `aria-modal="true"`。
+- **卡组**：容器 `role="region"` + `aria-roledescription="carousel"`，非当前卡加 `inert` 与 `aria-hidden`，翻页后 `aria-live` 播报当前卡；拖拽要过 56px 阈值才翻页，`touch-action: pan-y` 保留纵向滚动；`prefers-reduced-motion: reduce` 下取消掀卡动画直接切换。
 - **点击区域**：导航、按钮、联系行、返回顶部均 ≥ 44px。
 - **装饰元素**：二进制底纹、窗口圆点、跑马灯、箭头等均标记 `aria-hidden`。
 
@@ -215,7 +218,8 @@ personal-site/
 │   ├── favicon.png
 │   ├── images/
 │   │   ├── og.png          # 1200×630 分享图
-│   │   └── avatar.jpg      # 1024×1024 头像，Hero 卡片内引用
+│   │   ├── avatar.jpg      # 1024×1024 头像，卡组玩家卡引用
+│   │   └── npc-*.webp      # 4 张 512×512 NPC 立绘（云岫山门录）
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   ├── _headers            # 缓存与安全头
@@ -230,11 +234,12 @@ personal-site/
     │   ├── command-palette.min.css / .js
     │   ├── pixel-badges.css
     │   ├── scroll-progress.css / .js
+    │   ├── stack-deck.css / .js
     │   ├── typewriter.css / .js
-    │   └── globals.d.ts    # window 上的三个组件入口声明
+    │   └── globals.d.ts    # window 上的四个组件入口声明
     └── components/
         ├── TopBar.tsx      # 滚动反色品牌块、移动端菜单、命令面板触发按钮
-        ├── Hero.tsx        # Hero + PlayerCard + Ticker，标语逐字打印
+        ├── Hero.tsx        # Hero + 角色卡组 + Ticker，标语逐字打印
         ├── About.tsx
         ├── Projects.tsx    # mac 窗口式项目卡片
         ├── Loadout.tsx     # 技能 / 装备栏 / CSS 属性条
@@ -246,7 +251,7 @@ personal-site/
 
 ## 小组件
 
-`src/widgets/` 放的是零依赖的原生 JS/CSS 小组件（IIFE，挂到 `window` 上），来自轻量的组件合集包，不是 npm 依赖，也不额外发请求。当前用了四个：
+`src/widgets/` 放的是零依赖的原生 JS/CSS 小组件（IIFE，挂到 `window` 上），来自轻量的组件合集包，不是 npm 依赖，也不额外发请求。当前用了五个：
 
 | 组件 | 用在哪 | 接入方式 |
 | --- | --- | --- |
@@ -254,16 +259,29 @@ personal-site/
 | `Typewriter` | `Hero.tsx` 的一句话介绍 | `useLayoutEffect` 里 `window.Typewriter.mount(el, { lines, speed })` |
 | `ScrollProgress` | 顶部阅读进度条 | `App.tsx` 的 `useEffect` 里 `window.ScrollProgress.init({ label })` |
 | `PixelBadges` | `Footer.tsx` 的 88×31 复古徽章 | 纯 CSS，DOM 由 React 按 `footer.badges` 渲染 |
+| `StackDeck` | `Hero.tsx` 右侧的角色卡组（替掉了原来的 `PlayerCard`） | `useEffect` 里 `window.StackDeck.init(el)`，卡面由 React 按 `deck` 渲染成 `<article class="dk-card" data-*>` |
 
 引入约定（换/加组件时照抄）：
 
-1. `tsconfig.json` 开 `allowJs`（`checkJs` 保持关闭），CSS/JS 用副作用 import 带进 bundle；`src/widgets/globals.d.ts` 声明 `window.CommandPalette / ScrollProgress / Typewriter`，业务代码不写 `any`。
+1. `tsconfig.json` 开 `allowJs`（`checkJs` 保持关闭），CSS/JS 用副作用 import 带进 bundle；`src/widgets/globals.d.ts` 声明 `window.CommandPalette / ScrollProgress / StackDeck / Typewriter`，业务代码不写 `any`。
 2. **在 effect 里显式 init**，别依赖组件的 `DOMContentLoaded` 自动初始化——React 挂载时那个事件早就过去了；自动初始化只在页面写了 `data-*` 属性时触发，本站走的是 SPA 渲染。
 3. `CommandPalette` 在 `init()` 里就 `querySelectorAll('[data-command-trigger]')`，所以触发按钮必须先渲染出来（同一个组件的 effect 满足这点）；`items` 必须显式传：上游默认表把 LOADOUT 指向 `#loadout`，而本站这个 section 的 id 是 `#skills`。
 4. `Typewriter.mount()` 会清空目标元素再逐字打印，因此用 `useLayoutEffect` 在浏览器绘制前接手，避免完整标语先闪一帧；段落里留一份 `invisible` 副本撑住高度，否则打字时下面的按钮会被逐行顶下去。
-5. 上游 CSS 的 `font-family` 只写了拉丁等宽字体，缺 Fusion Pixel 时会回退到 Courier New → SimSun（中文变衬线）。已引入的 `command-palette.min.css`、`pixel-badges.css` 两处补了 `"Fusion Pixel 12px"`；**从合集包重新拷组件时要再补一次**，合集里还有 5 份 CSS 没这个兜底。
+5. 上游 CSS 的 `font-family` 只写了拉丁等宽字体，缺 Fusion Pixel 时会回退到 Courier New → SimSun（中文变衬线）。已在 `command-palette.min.css`、`pixel-badges.css`、`stack-deck.css` 三处补了 `"Fusion Pixel 12px"`；**从合集包重新拷组件时要再补一次**，合集里还有 4 份 CSS 没这个兜底。
+6. 对上游源码只动了一处功能：`stack-deck.js` 的三条进度条原本硬写 HP/MP/XP，现在读 `data-stat-labels="甲,乙,丙"`（留空回退 HP/MP/XP），角色卡才能标上有出处的属性名。
 
-体积影响（`npm run build` 实测）：组件源码合计 JS 9,851 B、CSS 5,860 B；打进 bundle 后产物为 `index-*.css` 27.88 kB（gzip 6.45 kB）、`index-*.js` 263.73 kB（gzip 82.54 kB），无额外网络请求（刷新一次只有 7 个同源请求：文档/JS/CSS/头像/3 个字体）。
+### 卡组的数据口径
+
+首屏右侧是 5 张可翻的卡（点卡、拖拽、`←` `→`、圆点都行）。第 1 张玩家卡由 `hero` 自身字段拼出（所以 `deck` 里不重复存一份身份），另外 4 张在 `content/site.json` 顶层 `deck`，都是「云岫山门录」里的 NPC。卡面数字有出处：
+
+| 卡面字段 | 口径 |
+| --- | --- |
+| `name` / `class` / `status` / `location` / `handle` | 游戏 `core/world.ts` 的 `name` / `role` / `perk` / `locationId` 与 `npc:` 实体 id |
+| `level` | 该角色在 `content/` 与 `core/` 里的登场计数（`grep -o` 实测：柳三娘 9、云松子 11、韩江 9、独眼蝎 7） |
+| 三条属性名与数值 | `content/personas.ts` 的 persona 数值 ×100，例如柳三娘 `motivations.wealth 0.85` → 「生计 085」 |
+| `avatar` | 游戏源图 `src/demo/sect-campaign/assets/avatars/<id>.png`（1536²）缩到 512² WebP，落在 `public/images/npc-*.webp`，单张 24.1–33.2 kB |
+
+体积影响（`npm run build` 实测）：组件源码合计 JS 22,849 B、CSS 14,676 B。产物从「未接组件」起算：四个小组件接完是 CSS 27.88 kB（gzip 6.45 kB）/ JS 263.73 kB（gzip 82.54 kB），再加 StackDeck 是 CSS 33.49 kB（gzip 7.66 kB）/ JS 271.72 kB（gzip 85.82 kB），即卡组本身 +5.61 kB CSS、+7.99 kB JS。四张 NPC 立绘合计 116.6 kB，全部同源，无外部请求。
 
 ## 字体许可
 
