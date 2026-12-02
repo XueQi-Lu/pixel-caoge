@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { binaryChars } from '../binary'
-import { site } from '../content'
+import { deck, site } from '../content'
+import '../widgets/stack-deck.css'
+import '../widgets/stack-deck.js'
 import '../widgets/typewriter.css'
 import '../widgets/typewriter.js'
 
@@ -16,84 +18,79 @@ function BinaryField() {
   )
 }
 
-export function PlayerCard() {
-  return (
-    <div className="window">
-      <div className="window-bar">
-        <div className="window-dots" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-        <span className="window-title">player_card.exe</span>
-        <span className="shrink-0 text-[10px] font-bold">01 / 01</span>
-      </div>
-
-      <div className="p-4 sm:p-5">
-        <div className="group relative overflow-hidden border-2 border-white bg-ash">
-          <div className="grid-surface absolute inset-0 opacity-60" aria-hidden="true" />
-          <img
-            src={site.avatar}
-            alt={`${site.name} 的头像`}
-            width={1024}
-            height={1024}
-            draggable={false}
-            onContextMenu={(event) => event.preventDefault()}
-            className="no-copy relative block aspect-square w-full object-cover grayscale transition duration-300 group-hover:grayscale-0"
-          />
-          <span className="absolute left-2 top-2 text-[9px] uppercase tracking-[0.2em] text-white/60">
-            ID: 0001
-          </span>
-          <span className="absolute bottom-2 right-2 text-[9px] uppercase tracking-[0.2em] text-white">
-            READY
-          </span>
-        </div>
-
-        <div className="mt-4 flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="display truncate text-3xl">{site.name}</p>
-            <p className="mt-1 truncate text-[11px] text-white/60">{site.handle}</p>
-          </div>
-          <span className="tag shrink-0">LV.{site.level}</span>
-        </div>
-
-        <p className="mt-3 border-t border-white/15 pt-3 text-[10px] uppercase tracking-[0.16em] text-white/60">
-          CLASS // <span className="text-white">{site.role}</span>
-        </p>
-
-        <div className="mt-4 space-y-3">
-          <Meter label="HP" value={100} opacity={1} />
-          <Meter label="MP" value={78} opacity={0.78} />
-          <Meter label="XP" value={64} opacity={0.58} />
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-3">
-          <span className="flex items-center gap-2 text-[9px] uppercase tracking-[0.18em] text-white/70">
-            <span className="h-2 w-2 bg-white" aria-hidden="true" />
-            {site.status}
-          </span>
-          <span className="truncate text-[9px] uppercase tracking-[0.18em] text-white/50">
-            {site.location}
-          </span>
-        </div>
-      </div>
-    </div>
-  )
+// 卡面字段与 StackDeck 的 data-* 契约一致；玩家卡不进 site.json 的 deck，
+// 它的身份字段就是 hero 本身，再存一份会有两处可编辑来源。
+type CardFace = {
+  file: string
+  id: string
+  badge: string
+  name: string
+  handle: string
+  class: string
+  level: string
+  statLabels: string
+  hp: number
+  mp: number
+  xp: number
+  status: string
+  location: string
+  avatar: string
 }
 
-function Meter({ label, value, opacity }: { label: string; value: number; opacity: number }) {
+const playerFace: CardFace = {
+  file: 'player_card.exe',
+  id: '0001',
+  badge: 'READY',
+  name: site.name,
+  handle: site.handle,
+  class: site.role,
+  level: String(site.level).padStart(2, '0'),
+  statLabels: '',
+  hp: 100,
+  mp: 78,
+  xp: 64,
+  status: site.status,
+  location: site.location,
+  avatar: site.avatar,
+}
+
+function CardDeck() {
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const instance = window.StackDeck.init(el)
+    return () => instance?.destroy()
+  }, [])
+
   return (
-    <div>
-      <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.18em] text-white/60">
-        <span>{label}</span>
-        <span className="text-white/80">{String(value).padStart(3, '0')}</span>
-      </div>
-      <div className="mt-1.5 h-2 border border-white/30 p-[2px]">
-        <div
-          className="h-full bg-white"
-          style={{ width: `${value}%`, opacity }}
+    <div
+      className="dk"
+      ref={rootRef}
+      data-label="玩家卡与云岫山门录 NPC 角色卡组"
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {[playerFace, ...deck].map((face) => (
+        <article
+          key={face.id}
+          className="dk-card"
+          data-file={face.file}
+          data-id={face.id}
+          data-badge={face.badge}
+          data-name={face.name}
+          data-handle={face.handle}
+          data-class={face.class}
+          data-level={face.level}
+          data-stat-labels={face.statLabels || undefined}
+          data-hp={face.hp}
+          data-mp={face.mp}
+          data-xp={face.xp}
+          data-status={face.status}
+          data-location={face.location}
+          data-avatar={face.avatar}
         />
-      </div>
+      ))}
     </div>
   )
 }
@@ -182,7 +179,7 @@ export function Hero() {
           <span className="absolute -top-6 right-0 hidden text-[9px] uppercase tracking-[0.24em] text-white/40 sm:block">
             SECTOR 01 / ONLINE
           </span>
-          <PlayerCard />
+          <CardDeck />
         </div>
       </div>
 

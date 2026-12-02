@@ -202,13 +202,6 @@
   );
 }
 
-.grid-surface {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
 /* ---------------------------------------------------------------- 跑马灯 */
 
 .marquee {
@@ -272,13 +265,6 @@
 
 .group:hover .arrow-shift {
   transform: translateX(4px);
-}
-
-/* ---------------------------------------------------------------- 图片交互 */
-
-.no-copy {
-  -webkit-user-drag: none;
-  user-select: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
