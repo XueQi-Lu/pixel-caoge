@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { site } from '../content'
+import '../widgets/command-palette.min.css'
+import '../widgets/command-palette.min.js'
 
 const links = [
   { href: '#about', label: 'ABOUT' },
@@ -11,6 +13,30 @@ const links = [
 export function TopBar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const [shortcut, setShortcut] = useState('CTRL K')
+
+  useEffect(() => {
+    if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) {
+      setShortcut('⌘K')
+    }
+  }, [])
+
+  // 组件在 init() 里 querySelectorAll('[data-command-trigger]')，所以触发按钮必须先渲染出来。
+  // items 也要显式传：默认表把 LOADOUT 指向 #loadout，而本站该 section 的 id 是 #skills。
+  useEffect(() => {
+    const palette = window.CommandPalette.init({
+      email: site.email,
+      items: [
+        ...links.map((link, index) => ({
+          label: link.label,
+          hint: `0${index + 1}`,
+          target: link.href,
+        })),
+        { label: 'COPY EMAIL', hint: 'CLIPBOARD', action: 'copy' },
+      ],
+    })
+    return () => palette.destroy()
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -60,6 +86,14 @@ export function TopBar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-command-trigger
+            className="btn hidden px-3 text-[10px] sm:inline-flex"
+            aria-label="打开命令面板"
+          >
+            {shortcut}
+          </button>
           <span className="hidden items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-white/60 lg:flex">
             <span className="h-2 w-2 bg-white" aria-hidden="true" />
             {site.status}
