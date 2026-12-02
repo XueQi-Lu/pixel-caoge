@@ -1,0 +1,24 @@
+.sp-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.sp-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #fff;
+  transition: width 80ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-fill {
+    transition: none;
+  }
+}
