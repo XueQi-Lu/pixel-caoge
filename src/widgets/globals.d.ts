@@ -22,6 +22,13 @@ type TypewriterHandle = {
   destroy(): void
 }
 
+type DeckHandle = {
+  next(): void
+  prev(): void
+  goTo(index: number): void
+  destroy(): void
+}
+
 declare global {
   interface Window {
     CommandPalette: {
@@ -29,6 +36,10 @@ declare global {
     }
     ScrollProgress: {
       init(options?: { label?: string }): WidgetHandle
+    }
+    StackDeck: {
+      // 容器里没有 .dk-card 时返回 null，调用方要允许拿不到句柄。
+      init(el: HTMLElement): DeckHandle | null
     }
     Typewriter: {
       mount(
