@@ -73,7 +73,7 @@ dist/
 | `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接 |
 | `loadout` | 技能槽数组、属性数组、个人特质数组 |
 | `contact` | 邮箱、社交链接数组（平台名/显示文本/链接） |
-| `footer` | 版权、页脚标语、技术栈说明、返回顶部文案 |
+| `footer` | 版权、页脚标语、技术栈说明、返回顶部文案、复古徽章数组（上/下行文字、链接、无障碍名、图标、纹理） |
 
 `seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接和 Person JSON-LD；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`public/robots.txt` 和 `public/sitemap.xml` 里的域名仍需手动替换。
 
@@ -138,9 +138,9 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 
 - **字体**：`public/fonts/*.woff2` 自托管，CSS 中 `font-display: swap`；不请求 Google Fonts CDN。只有两个拉丁字体进 `index.html` preload，689KB 的中文像素字体不 preload（见「字体许可」）。
 - **动效**：无 Framer Motion；入场用 CSS class + IntersectionObserver，进度条用 CSS 变量 `--w`。
-- **低端机**：`prefers-reduced-motion: reduce` 下关闭入场位移、跑马灯、光标闪烁和过渡。
+- **低端机**：`prefers-reduced-motion: reduce` 下关闭入场位移、跑马灯、光标闪烁和过渡；打字机直接显示完整标语，阅读进度条退化为 2px 实心条。
 - **对比度**：正文使用 `text-white/70` 及以上（黑底对比度 ≥ 7:1）；`white/40` 只用于装饰括号与分隔符。
-- **键盘**：首个可聚焦元素是「跳到主内容」；所有交互元素有 2px 白色 `:focus-visible` 描边。
+- **键盘**：首个可聚焦元素是「跳到主内容」；所有交互元素有 2px 白色 `:focus-visible` 描边；命令面板 `Ctrl/⌘+K` 开合、方向键选择、Enter 跳转、Esc 关闭，根节点带 `role="dialog"` 与 `aria-modal="true"`。
 - **点击区域**：导航、按钮、联系行、返回顶部均 ≥ 44px。
 - **装饰元素**：二进制底纹、窗口圆点、跑马灯、箭头等均标记 `aria-hidden`。
 
@@ -222,21 +222,48 @@ personal-site/
 │   └── fonts/              # 自托管 woff2 + OFL 许可证
 └── src/
     ├── main.tsx
-    ├── App.tsx             # skip link、固定导航、主内容偏移
-    ├── index.css           # 字体、窗口卡片、reveal、二进制底纹
+    ├── App.tsx             # skip link、固定导航、主内容偏移、ScrollProgress 初始化
+    ├── index.css           # 字体、窗口卡片、reveal、二进制底纹、图片拖拽拦截
     ├── content.ts          # 读取 site.json + 类型化兜底
     ├── binary.ts           # 二进制底纹的字符源（逐位哈希，避免线性公式产生整行同值）
+    ├── widgets/            # 无依赖原生小组件（见「小组件」）
+    │   ├── command-palette.min.css / .js
+    │   ├── pixel-badges.css
+    │   ├── scroll-progress.css / .js
+    │   ├── typewriter.css / .js
+    │   └── globals.d.ts    # window 上的三个组件入口声明
     └── components/
-        ├── TopBar.tsx      # 滚动反色品牌块、移动端菜单
-        ├── Hero.tsx        # Hero + PlayerCard + Ticker
+        ├── TopBar.tsx      # 滚动反色品牌块、移动端菜单、命令面板触发按钮
+        ├── Hero.tsx        # Hero + PlayerCard + Ticker，标语逐字打印
         ├── About.tsx
         ├── Projects.tsx    # mac 窗口式项目卡片
         ├── Loadout.tsx     # 技能 / 装备栏 / CSS 属性条
         ├── Contact.tsx
-        ├── Footer.tsx      # 二进制条 + 边框版权框
+        ├── Footer.tsx      # 二进制条 + 边框版权框 + 复古徽章
         ├── Reveal.tsx      # IntersectionObserver + CSS 入场
         └── SectionHeading.tsx
 ```
+
+## 小组件
+
+`src/widgets/` 放的是零依赖的原生 JS/CSS 小组件（IIFE，挂到 `window` 上），来自轻量的组件合集包，不是 npm 依赖，也不额外发请求。当前用了四个：
+
+| 组件 | 用在哪 | 接入方式 |
+| --- | --- | --- |
+| `CommandPalette` | `TopBar.tsx` 的 `CTRL K` / `⌘K` 按钮 | `useEffect` 里 `window.CommandPalette.init({ email, items })`，卸载时 `destroy()` |
+| `Typewriter` | `Hero.tsx` 的一句话介绍 | `useLayoutEffect` 里 `window.Typewriter.mount(el, { lines, speed })` |
+| `ScrollProgress` | 顶部阅读进度条 | `App.tsx` 的 `useEffect` 里 `window.ScrollProgress.init({ label })` |
+| `PixelBadges` | `Footer.tsx` 的 88×31 复古徽章 | 纯 CSS，DOM 由 React 按 `footer.badges` 渲染 |
+
+引入约定（换/加组件时照抄）：
+
+1. `tsconfig.json` 开 `allowJs`（`checkJs` 保持关闭），CSS/JS 用副作用 import 带进 bundle；`src/widgets/globals.d.ts` 声明 `window.CommandPalette / ScrollProgress / Typewriter`，业务代码不写 `any`。
+2. **在 effect 里显式 init**，别依赖组件的 `DOMContentLoaded` 自动初始化——React 挂载时那个事件早就过去了；自动初始化只在页面写了 `data-*` 属性时触发，本站走的是 SPA 渲染。
+3. `CommandPalette` 在 `init()` 里就 `querySelectorAll('[data-command-trigger]')`，所以触发按钮必须先渲染出来（同一个组件的 effect 满足这点）；`items` 必须显式传：上游默认表把 LOADOUT 指向 `#loadout`，而本站这个 section 的 id 是 `#skills`。
+4. `Typewriter.mount()` 会清空目标元素再逐字打印，因此用 `useLayoutEffect` 在浏览器绘制前接手，避免完整标语先闪一帧；段落里留一份 `invisible` 副本撑住高度，否则打字时下面的按钮会被逐行顶下去。
+5. 上游 CSS 的 `font-family` 只写了拉丁等宽字体，缺 Fusion Pixel 时会回退到 Courier New → SimSun（中文变衬线）。已引入的 `command-palette.min.css`、`pixel-badges.css` 两处补了 `"Fusion Pixel 12px"`；**从合集包重新拷组件时要再补一次**，合集里还有 5 份 CSS 没这个兜底。
+
+体积影响（`npm run build` 实测）：组件源码合计 JS 9,851 B、CSS 5,860 B；打进 bundle 后产物为 `index-*.css` 27.88 kB（gzip 6.45 kB）、`index-*.js` 263.73 kB（gzip 82.54 kB），无额外网络请求（刷新一次只有 7 个同源请求：文档/JS/CSS/头像/3 个字体）。
 
 ## 字体许可
 
