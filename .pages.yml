@@ -119,6 +119,104 @@ content:
                 required: true
                 default: "24"
 
+      - name: deck
+        label: 角色卡组（玩家卡之外的卡）
+        type: object
+        list: true
+        required: true
+        default:
+          - file: npc_card.exe
+            id: "0002"
+            badge: 可交谈
+            name: 柳三娘
+            handle: "@qingshi-herbalist"
+            class: 药铺掌柜
+            level: "09"
+            statLabels: 生计,谨慎,胆气
+            hp: 85
+            mp: 80
+            xp: 35
+            status: 药市买卖与药材鉴识
+            location: 青石镇
+            avatar: /images/npc-qingshi-herbalist.webp
+        description: 首屏右侧的卡组，第一张固定是玩家卡（取上面 hero 的字段），这里只放其余角色卡。数值口径见 README「小组件」。
+        fields:
+          - name: file
+            label: 窗口条标题
+            type: string
+            required: true
+            default: npc_card.exe
+          - name: id
+            label: 卡号（ID:）
+            type: string
+            required: true
+            default: "0002"
+          - name: badge
+            label: 照片角标
+            type: string
+            required: true
+            default: 可交谈
+          - name: name
+            label: 角色名
+            type: string
+            required: true
+            default: 柳三娘
+            description: 留空则这张卡整张不渲染。
+          - name: handle
+            label: 实体 ID
+            type: string
+            default: "@qingshi-herbalist"
+            description: "游戏里的 npc: id；留空则这一行不渲染。"
+          - name: class
+            label: 身份 / CLASS
+            type: string
+            required: true
+            default: 药铺掌柜
+          - name: level
+            label: 等级（LV.）
+            type: string
+            required: true
+            default: "09"
+            description: 显示为 LV.09，取该角色在 mainline/quests/dialogues 里的登场计数。
+          - name: statLabels
+            label: 三条属性名
+            type: string
+            default: 生计,谨慎,胆气
+            description: 逗号分隔的三个名称，对应下面 hp/mp/xp 三条进度条；留空回退为 HP/MP/XP。
+          - name: hp
+            label: 第一条数值（0–100）
+            type: number
+            required: true
+            default: 85
+          - name: mp
+            label: 第二条数值（0–100）
+            type: number
+            required: true
+            default: 80
+          - name: xp
+            label: 第三条数值（0–100）
+            type: number
+            required: true
+            default: 35
+          - name: status
+            label: 左下状态（能提供的门路）
+            type: string
+            required: true
+            default: 药市买卖与药材鉴识
+          - name: location
+            label: 右下所在地
+            type: string
+            required: true
+            default: 青石镇
+          - name: avatar
+            label: 立绘（正方形）
+            type: image
+            required: true
+            default: /images/npc-qingshi-herbalist.webp
+            description: 1:1 图片；留空或加载失败时组件画内置人形占位。
+            options:
+              media: images
+
       - name: about
         label: 关于我
         type: object

@@ -29,6 +29,72 @@
       }
     ]
   },
+  "deck": [
+    {
+      "file": "npc_card.exe",
+      "id": "0002",
+      "badge": "可交谈",
+      "name": "柳三娘",
+      "handle": "@qingshi-herbalist",
+      "class": "药铺掌柜",
+      "level": "09",
+      "statLabels": "生计,谨慎,胆气",
+      "hp": 85,
+      "mp": 80,
+      "xp": 35,
+      "status": "药市买卖与药材鉴识",
+      "location": "青石镇",
+      "avatar": "/images/npc-qingshi-herbalist.webp"
+    },
+    {
+      "file": "npc_card.exe",
+      "id": "0003",
+      "badge": "可交谈",
+      "name": "云松子",
+      "handle": "@qingfeng-master",
+      "class": "清风观主",
+      "level": "11",
+      "statLabels": "责任,规矩,胆气",
+      "hp": 85,
+      "mp": 80,
+      "xp": 30,
+      "status": "两派盟约与道场交流",
+      "location": "清风观",
+      "avatar": "/images/npc-qingfeng-master.webp"
+    },
+    {
+      "file": "npc_card.exe",
+      "id": "0004",
+      "badge": "可交谈",
+      "name": "韩江",
+      "handle": "@linjiang-ferryman",
+      "class": "船帮帮主",
+      "level": "09",
+      "statLabels": "义气,权势,胆气",
+      "hp": 80,
+      "mp": 70,
+      "xp": 55,
+      "status": "水路消息与远方货价",
+      "location": "临江渡",
+      "avatar": "/images/npc-linjiang-ferryman.webp"
+    },
+    {
+      "file": "npc_card.exe",
+      "id": "0005",
+      "badge": "可交谈",
+      "name": "独眼蝎",
+      "handle": "@heifeng-second",
+      "class": "黑风寨二当家",
+      "level": "07",
+      "statLabels": "权势,忌心,狠劲",
+      "hp": 95,
+      "mp": 95,
+      "xp": 80,
+      "status": "山道消息与黑市",
+      "location": "黑风岭",
+      "avatar": "/images/npc-heifeng-second.webp"
+    }
+  ],
   "about": {
     "paragraphs": [
       "你好，我是 Lu Xueqi。写代码像练剑：先把最小可跑的一式打出来，再回头修身法。手上最主要的一个是 npc-agent——把玩家的一句话变成有记忆、有关系、可回放的 NPC 反应，游戏只负责把结果演出来。它跑起来的演示就是「云岫山门录」：一百多个 NPC 按自己的作息走动、搭话、记仇。",

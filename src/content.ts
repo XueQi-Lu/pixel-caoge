@@ -32,6 +32,24 @@ export type HeroStat = {
   value: string
 }
 
+// 卡组里除玩家卡以外的角色卡，字段名与 StackDeck 的 data-* 契约一一对应。
+export type DeckCard = {
+  file: string
+  id: string
+  badge: string
+  name: string
+  handle: string
+  class: string
+  level: string
+  statLabels: string
+  hp: number
+  mp: number
+  xp: number
+  status: string
+  location: string
+  avatar: string
+}
+
 export type Fact = {
   label: string
   value: string
@@ -115,6 +133,7 @@ export type SiteContent = {
   hero: Hero
   about: About
   projects: Project[]
+  deck: DeckCard[]
   projectsNote: string
   loadout: Loadout
   contact: Contact
@@ -193,6 +212,29 @@ const heroStats: HeroStat[] = asList(rawHero.stats)
     return { label: asText(stat.label), value: asText(stat.value) }
   })
   .filter((stat) => stat.label !== '' || stat.value !== '')
+
+// 首屏卡组：玩家卡由 hero 自身字段拼出来，deck 只存其余角色卡，避免同一个身份有两处可编辑来源。
+const deckCards: DeckCard[] = asList(root.deck)
+  .map((item) => {
+    const card = asRecord(item)
+    return {
+      file: asText(card.file, 'npc_card.exe'),
+      id: asText(card.id),
+      badge: asText(card.badge, '可交谈'),
+      name: asText(card.name),
+      handle: asText(card.handle),
+      class: asText(card.class),
+      level: asText(card.level, '01'),
+      statLabels: asText(card.statLabels),
+      hp: asPercent(card.hp),
+      mp: asPercent(card.mp),
+      xp: asPercent(card.xp),
+      status: asText(card.status),
+      location: asText(card.location),
+      avatar: asAsset(card.avatar, ''),
+    }
+  })
+  .filter((card) => card.name !== '')
 
 const facts: Fact[] = asList(rawAbout.facts)
   .map((item) => {
@@ -274,6 +316,7 @@ export const about: About = {
 }
 
 export const projects: Project[] = projectList
+export const deck: DeckCard[] = deckCards
 export const projectsNote: string = asText(root.projectsNote)
 
 export const loadout: Loadout = {
@@ -316,6 +359,7 @@ export const content: SiteContent = {
   hero,
   about,
   projects: projectList,
+  deck: deckCards,
   projectsNote,
   loadout,
   contact,
