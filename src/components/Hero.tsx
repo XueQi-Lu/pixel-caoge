@@ -145,9 +145,11 @@ export function Hero() {
             <span>{site.location}</span>
           </p>
 
-          {/* 标语 71 个字符打完要占三行，留一份 invisible 副本撑住段落高度，
-              否则打字过程中下面的按钮会被一行行顶下去。 */}
-          <p className="relative mt-6 max-w-xl overflow-hidden text-sm leading-7 text-white/70 sm:text-base">
+          {/* 留一份 invisible 副本撑住段落高度，否则打字过程中下面的按钮会被一行行顶下去。
+              副本必须和打字机层用同一套换行规则：.tw-text 是 white-space: pre-wrap，
+              副本默认 normal 会把文案里的换行折成空格，段落就少撑一行，
+              末尾那行会被 overflow-hidden 剪掉（CMS 里换行是常见写法）。 */}
+          <p className="relative mt-6 max-w-xl overflow-hidden text-sm leading-7 whitespace-pre-line text-white/70 sm:text-base">
             <span aria-hidden="true" className="invisible">
               {site.tagline}
             </span>
