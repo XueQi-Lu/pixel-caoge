@@ -2,7 +2,7 @@
 title: 后台实测：从 Pages CMS 发一篇
 slug: cms-round-trip
 date: 2026-12-03
-status: draft
+status: published
 summary: 这篇是从后台表单直接写出来的，用来验证表单到 /log 的真闭环，验完删。
 tags:
   - 后台实测
