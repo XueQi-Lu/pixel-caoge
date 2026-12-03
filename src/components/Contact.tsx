@@ -1,4 +1,5 @@
 import { site } from '../content'
+import { NetCard } from './NetCard'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
@@ -111,6 +112,10 @@ export function Contact() {
             </div>
           </Reveal>
         </div>
+
+        <Reveal delay={160}>
+          <NetCard />
+        </Reveal>
       </div>
     </section>
   )
