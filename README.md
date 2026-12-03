@@ -76,6 +76,7 @@ dist/
 | `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接 |
 | `loadout` | 技能槽数组、属性数组、个人特质数组 |
 | `contact` | 邮箱、社交链接数组（平台名/显示文本/链接） |
+| `netCard` | 第三方 IP 信息卡片：开关、窗口标题、说明、按钮文字、卡片地址、来源链接（见「网络信息卡片」） |
 | `footer` | 版权、页脚标语、技术栈说明、返回顶部文案、复古徽章数组（上/下行文字、链接、无障碍名、图标、纹理） |
 
 `seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接、Person JSON-LD 和 `dist/sitemap.xml`（`lastmod` 取构建日期）；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`index.html` 里的 `<noscript>` 兜底（姓名/职位、一句话介绍、项目入口、邮箱）同样由构建从 `site.json` 注入，所以这里不存第二份文案。只有 `public/robots.txt` 里的 sitemap 域名仍需手动替换。
@@ -103,7 +104,7 @@ npm run preview    # 预览 dist/
 
 日常改内容：
 
-1. 进入「站点内容」，表单按「站点与 SEO / 首屏 / 关于我 / 项目 / 技能 / 联系方式 / 页脚」分组。
+1. 进入「站点内容」，表单按「站点与 SEO / 首屏 / 关于我 / 项目 / 技能 / 联系方式 / 网络信息卡片 / 页脚」分组。
 2. 修改文字、增删列表项；图片字段有三个——`seo.ogImage`（分享图）、`hero.avatar`（玩家卡头像）、`deck[].avatar`（每张角色卡的立绘）。上传后会存到 `public/images/`，页面里用 `/images/...` 引用。若后台写回的是 `public/images/...`，`src/content.ts` 的 `asAsset()` 会归一化成 `/images/...`。
 3. 点 **Save**（保存）→ Pages CMS 提交 commit → Cloudflare Pages 检测到新 commit 后自动构建发布。
 4. 到 Cloudflare Pages 的 Deployments 看构建状态，完成后刷新线上站点确认。
@@ -150,6 +151,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 - **点击区域**：导航、按钮、联系行、返回顶部、卡组翻页箭头与圆点导航均 ≥ 44px。
 - **首屏**：`index.html` 只 preload 两个拉丁字体；卡组第一张卡的立绘 `loading="eager" fetchpriority="high"`（它本来就在首屏，lazy 会让它变成延后加载的 LCP 候选），其余立绘 `loading="lazy"`。
 - **无 JS**：`<noscript>` 里留姓名/职位、一句话介绍、项目入口和邮箱，文案同样由构建注入；`public/404.html` 是完全自带样式的静态页，不依赖 bundle。
+- **外部请求**：字体、图片、脚本全部同源；唯一可能发出去的外部请求是联系区的第三方 IP 卡片，它默认不加载、访客点一下才发一次请求（见「网络信息卡片」）。
 - **装饰元素**：二进制底纹、窗口圆点、跑马灯、箭头等均标记 `aria-hidden`。
 
 ## 部署到 Cloudflare Pages（通过 GitHub 自动构建）
@@ -249,6 +251,7 @@ personal-site/
         ├── Projects.tsx    # mac 窗口式项目卡片
         ├── Loadout.tsx     # 技能 / 装备栏 / CSS 属性条
         ├── Contact.tsx
+        ├── NetCard.tsx      # 第三方 IP 卡片，点击才发请求（见「网络信息卡片」）
         ├── Footer.tsx      # 二进制条 + 边框版权框 + 复古徽章
         ├── Reveal.tsx      # IntersectionObserver + CSS 入场
         └── SectionHeading.tsx
@@ -287,6 +290,27 @@ personal-site/
 | `avatar` | 游戏源图 `src/demo/sect-campaign/assets/avatars/<id>.png`（1536²）缩到 512² WebP，落在 `public/images/npc-*.webp`，单张 24.1–33.2 kB |
 
 体积影响（`npm run build` 实测）：组件源码合计 JS 23,303 B、CSS 14,647 B。产物从「未接组件」起算：四个小组件接完是 CSS 27.88 kB（gzip 6.45 kB）/ JS 263.73 kB（gzip 82.54 kB），再加 StackDeck 是 CSS 33.51 kB（gzip 7.66 kB）/ JS 271.80 kB（gzip 85.87 kB），即卡组本身 +5.63 kB CSS、+8.07 kB JS。四张 NPC 立绘合计 116.6 kB，全部同源，无外部请求。
+
+### 网络信息卡片（`NetCard`）
+
+联系区下方那块 `net --ip-card` 是全站唯一的外部请求，来自 <https://www.ipchaxun.com.cn>：上游按**访客自己的出口 IP** 现场画一张 560×200 的 SVG 卡（IP、归属地、运营商、ASN、风险分）。它不是 `src/widgets/` 里的原生组件，而是一个普通 React 组件，数据全在 `content/site.json` 的 `netCard`。
+
+**为什么是点击才加载**：这张卡片的代价是「每个看到它的访客都把自己的 IP 和 UA 送给了第三方」。默认不请求、点一下才请求，就把这个选择权还给访客；`enabled: false` 则整块不渲染。本地实测（清缓存 + CDP 网络事件）：进页面到滚到联系区，`ipchaxun` 请求数 0；点按钮后恰好 1 次。
+
+状态机与口径：
+
+| 状态 | 触发 | 表现 |
+| --- | --- | --- |
+| `idle` | 初始 | 只有说明和按钮，不占卡片的位 |
+| `loading` | 点按钮 | 卡片框按 560×200 预留，框内 `requesting`，`role="status"` 播报 |
+| `ready` | `onLoad` | 图淡入，显示 `loaded` 与来源链接 |
+| `failed` | `onError` 或超过 10s 没响应 | 整块收起（不留破图），按钮回来可重试 |
+
+- **不给「重新加载」**：同一个 `src` 挂在已经存在的 `<img>` 上不会再发一次请求，点了只会永远卡在 `requesting`。加载成功后就让它留着；要刷新看自己的 IP，重新进页面即可。
+- **超时兜底**：上游没有 CDN（`Server: Apache/mod_wsgi`），冷启动 TTFB 实测 3.25 s，热 0.157 s；`Cache-Control: private, max-age=300` 保证不会把别人的卡片缓存串给你。挂住 10 s 按 `failed` 处理，比让访客对着一个空框强。
+- **窄屏**：卡片缩到 300px 宽时里面的小字只有约 6px，读不了。所以卡片框是 `overflow-x-auto` + 内层 `min-width: 560px`（常量 `CARD_MIN_WIDTH`），窄屏按原尺寸横向滚动，`sm` 以下额外给一行「← 左右滑动看全卡 →」提示；宽屏 `scrollWidth == clientWidth`，不出现滚动条。换上游卡片尺寸时改这个常量。
+- **加固点**：`referrerPolicy="no-referrer"` 不给第三方带 referer；来源链接 `rel="noopener noreferrer"`；`src`/`href` 走 `asHttpUrl()`，CMS 里填了 `javascript:`/`data:` 一律当空处理（`src` 为空则整块不渲染）。滚动容器 `tabIndex={0}` + `focus-visible` 描边，键盘也能滚。
+- 390×844 下 `documentElement.scrollWidth` 仍是 390，页面级横向溢出没有增加。
 
 ### 分享图（`og.png`）与头像
 
