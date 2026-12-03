@@ -1,17 +1,8 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { projects, seo, site } from './src/content'
-
-const HTML_ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character] ?? character)
+import { escapeHtml } from './src/log/render'
+import { logPlugin } from './src/log/plugin'
 
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, '')
 const siteUrl = `${trimTrailingSlash(seo.domain)}/`
@@ -90,7 +81,7 @@ function sitemapPlugin(): Plugin {
 
 // 纯静态站点：构建产物固定落在 dist/，Cloudflare Pages 直接取这个目录
 export default defineConfig({
-  plugins: [react(), siteMetaPlugin(), sitemapPlugin()],
+  plugins: [react(), siteMetaPlugin(), sitemapPlugin(), logPlugin({ drafts: process.env.LOG_DRAFTS === '1' })],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

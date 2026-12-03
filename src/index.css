@@ -267,6 +267,80 @@
   transform: translateX(4px);
 }
 
+/* ---------------------------------------------------------------- 日志正文 */
+/* /log 的正文是构建期由 marked 生成的裸 HTML，没有 class 可挂，所以整段按元素选择器写。 */
+
+.log-body {
+  @apply text-[15px] leading-8 text-white/85;
+  overflow-wrap: anywhere;
+}
+
+.log-body > * + * {
+  @apply mt-5;
+}
+
+.log-body h2 {
+  @apply mt-10 text-xl text-white sm:text-2xl;
+}
+
+.log-body h3 {
+  @apply mt-8 text-lg text-white;
+}
+
+.log-body a {
+  @apply text-white underline decoration-white/40 underline-offset-4 transition-colors duration-150;
+}
+
+.log-body a:hover {
+  @apply decoration-white;
+}
+
+.log-body ul {
+  @apply list-disc space-y-2 pl-6;
+}
+
+.log-body ol {
+  @apply list-decimal space-y-2 pl-6;
+}
+
+.log-body code {
+  @apply border border-white/25 bg-white/[0.06] px-1.5 py-0.5 text-[13px] text-white;
+}
+
+/* 代码块自己横向滚，别把整页顶出 390 的视口宽度。 */
+.log-body pre {
+  @apply overflow-x-auto border-2 border-white/60 bg-black p-4 text-[13px] leading-6 text-white;
+}
+
+.log-body pre code {
+  @apply border-0 bg-transparent p-0 text-inherit;
+}
+
+.log-body blockquote {
+  @apply border-l-2 border-white/40 pl-4 text-white/60;
+}
+
+.log-body table {
+  @apply block w-full overflow-x-auto text-sm;
+}
+
+.log-body th,
+.log-body td {
+  @apply border border-white/20 px-3 py-2 text-left;
+}
+
+.log-body th {
+  @apply bg-white/5 text-white;
+}
+
+.log-body img {
+  @apply w-full border-2 border-white;
+}
+
+.log-body hr {
+  @apply border-t border-white/15;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
