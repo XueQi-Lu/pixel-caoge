@@ -76,7 +76,10 @@
       '<div class="dk-body"><div class="dk-photo">' +
       '<span class="dk-id">ID: ' + esc(id) + "</span>" +
       (avatar
-        ? '<img src="' + avatar + '" alt="' + esc(name) + ' avatar" draggable="false" loading="lazy" decoding="async">'
+        ? '<img src="' + avatar + '" alt="' + esc(name) + ' avatar" draggable="false" decoding="async"' +
+          // 第一张卡就在首屏，lazy 会让它变成延后加载的 LCP 候选。
+          (i === 0 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"') +
+          ">"
         : placeholder()) +
       '<span class="dk-badge">' + esc(badge) + "</span></div>" +
       '<div class="dk-idrow"><div class="dk-idmain"><p class="dk-name">' + esc(name) + "</p>" +
