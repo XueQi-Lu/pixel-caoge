@@ -152,7 +152,7 @@ npm run preview    # 预览 dist/
 
 代价要说清楚：**顶栏和页脚在这个站里有两份实现**。React 那份是 `TopBar.tsx` / `Footer.tsx`，日志页那份是 [`src/log/render.ts`](./src/log/render.ts) 里的模板字符串（不带任何脚本，窄屏用一个紧凑链接行代替汉堡菜单）。改导航结构、改品牌块样式时**两处都要改**，和 `public/404.html` 是同一类坑。日志页顶栏只放 HOME / LOG / CO-OP 三条，不是首页那五条的裁剪。
 
-发出去的日志页里没有一个字节的脚本：目录页 0 个 `<script>`，阅读页只有 1 个 `type="application/ld+json"`（结构化数据，不是可执行代码），内联事件处理器 0 个。
+发出去的日志页里没有一个字节的脚本：目录页 0 个 `<script>`，阅读页只有 1 个 `type="application/ld+json"`（结构化数据，不是可执行代码），内联事件处理器 0 个。**线上会比本地产物多一个 `<script>`**——Cloudflare 在边缘注入自己的 challenge-platform 探针（`__CF$cv$params` + `/cdn-cgi/challenge-platform/…`）。实测线上 `/log/` 是 1 个、`dist/log/index.html` 是 0 个，所以这条只能对本地产物断言，别拿线上 DOM 当证据。
 
 ### 一篇文章的契约
 
@@ -198,11 +198,22 @@ RSS 与 sitemap 由同一个插件生成（它们都要读同一份文章列表�
 - `body` 用 `type: rich-text`：Pages CMS 默认把富文本存成 Markdown，且字段名叫 `body` 时它写在分隔符下面而不是 front matter 里，正好是 `src/log/load.ts` 读的那一段。图片接 `media: images`（`public/images` → `/images/…`）。**故意没配 `html.keep`**：留下来的原始 HTML 会被我们的渲染器转义成正文文字，与其给一个「看着能用其实会变成文字」的口子，不如让编辑器只出 Markdown。
 - `view` 按 `date` 倒序，列 `title / date / status / tags`。
 
-按后台会写出的形状本地跑过一遍（`date: '2026-12-03T00:00'`——带引号带时间、中文标题、`tags: [模拟, cms-round-trip]`、正文含代码块与图片）：`dateOf()` 只取 `^\d{4}-\d{2}-\d{2}` 前缀，带不带引号/时间都归一成 `2026-12-03`；`log/zz-cms-sim/index.html`、RSS 的 `<item>`、sitemap 条目都生成了；`![图](/images/og.png)` 原样变成 `<img src="/images/og.png" alt="图">`；正文里手写的 `<div>` 转义成可见文字。验完删掉了，仓库里只剩那篇 draft 样板。Pages CMS 读的是 GitHub 仓库，所以「在后台写文章」的前提是这份 `.pages.yml` 已经推上去。
+### 后台闭环实测（2026-12-03）
 
-待实测（本地验不了）：Cloudflare Pages 对无尾斜杠的 `/log/<slug>` 怎么响应。本地 `npm run preview` 是拿 SPA 兜底页发的（返回 5181 B = `index.html`），Pages 通常会 308 到带斜杠的目录页，但这条得上线才能确认。
+推完 `.pages.yml` 之后在 app.pagescms.org 真建了一篇：中文标题「后台实测：从 Pages CMS 发一篇」、slug `cms-round-trip`、两个标签（一个中文一个拉丁）、正文含围栏代码块 / 图片 / 手写的 `<em>`。三个 commit 全是后台写的——`8d89fa7` 创建 → `8c2959a` 改状态 → `675ec27` 删除，验完已清掉，仓库里只剩那篇 draft 样板。
 
-体积影响（`npm run build` 实测）：产物 JS 276.03 → 276.58 kB（gzip 87.34 → 87.62 kB），CSS 33.88 → 37.48 kB（gzip 7.75 → 8.26 kB）。JS 只涨 0.55 kB，是 `content.ts` 新增的 `log` 字段；`marked` 和 `yaml` 只在 Node 侧跑，没进 bundle。多出来的 CSS 是 `.log-body` 那一段。草稿页产物：`log/index.html` 5.71 kB（gzip 1.89）、`log/log-format/index.html` 7.22 kB（gzip 2.63）。
+- 文件名落成 `content/posts/2026-12-03-cms-round-trip.md`，模板兑现，中文标题没进路径。
+- frontmatter 是 `---` + LF，字段顺序就是 `fields` 的顺序，值全是**不加引号**的 plain scalar（带全角冒号的标题、带 `/log` 的摘要都原样写着）；`date` 是裸 `2026-12-03`（`time: false` + `format: yyyy-MM-dd` 的结果）；`tags` 是两空格缩进的 block list，不是 `[a, b]`——`asTagList` 两种都吃。
+- **改一行只提交一行**：`status` 从 draft 改成 published，diff 只有那一行，正文和 tags 没被重新序列化。这条决定后台反复存稿会不会把 git diff 搅脏，答案是不会。
+- `default: draft` 真落进了新建表单（第一篇就是按 draft 创建的），生产构建不收它；改成 published 后线上约 24 秒出现该页。
+- 正文按 Markdown 原样落在分隔符下面，围栏、`![分享图](/images/og.png)`、手写的 `<em>` 都保留；线上文章页里 `<em>…</em>` 是可见文字而不是标签，图片成 `<img src="/images/og.png" alt="分享图">`。
+- 删除走「条目操作 → 删除」，弹层写着「这会删除 2026-…md 并创建一个提交」；删完约 12 秒线上回到 RSS 0 个 `<item>`、文章页 404。
+- 提交作者是 GitHub 账号本身（`Lu XueQi <49336022+ailciat@users.noreply.github.com>`），消息形如 `Create <path> (via Pages CMS)`。
+- 「账单」页只有 套餐 免费 / $0/月，没有 ops 计数，所以这轮花掉几次操作在后台看不见——**没有数字，别按印象写**。
+
+尾斜杠（线上实测）：`GET https://…/log` 和 `GET https://…/log/<slug>` 都返回 **308**，`Location` 指向带斜杠的那个。本地 `npm run preview` 不是这个行为——它拿 SPA 兜底页发（5181 B = `index.html`），所以这两条只能上线验。`_headers` 那条 `Cache-Control: public, max-age=0, must-revalidate` 也在线上 `/log/<slug>/` 的响应头里确认了。
+
+体积影响（`npm run build` 实测）：产物 JS 276.03 → 276.58 kB（gzip 87.34 → 87.62 kB），CSS 33.88 → 37.48 kB（gzip 7.75 → 8.26 kB）。JS 只涨 0.55 kB，是 `content.ts` 新增的 `log` 字段；`marked` 和 `yaml` 只在 Node 侧跑，没进 bundle。多出来的 CSS 是 `.log-body` 那一段。仓库里只有那篇 draft 样板时，正式构建的 `/log` 就是空状态：`log/index.html` 4.46 kB（gzip 1.52）、`rss.xml` 0.66 kB（0 个 `<item>`）、`sitemap.xml` 0.43 kB。同一份仓库换成 `LOG_DRAFTS=1`：`log/index.html` 5.71 kB（gzip 1.89）、`log/log-format/index.html` 7.22 kB（gzip 2.63）。
 
 ## 换成自己的域名
 
