@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex,follow" />
+    <title>404 · 页面不存在</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+      /* 404 页在 public/ 里是原样拷贝的静态文件，不经过构建注入，所以样式自带一份、不引 bundle。 */
+      @font-face {
+        font-family: "VT323";
+        src: url("/fonts/vt323-latin.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Fusion Pixel 12px";
+        src: url("/fonts/fusion-pixel-12px-mono-zh_hans.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 3rem 1.25rem;
+        background: #000;
+        color: #fff;
+        font-family: "JetBrains Mono", "Fusion Pixel 12px", ui-monospace, SFMono-Regular, Menlo,
+          Consolas, "Courier New", monospace;
+      }
+      main {
+        width: 100%;
+        max-width: 34rem;
+      }
+      .code {
+        margin: 0;
+        font-family: "VT323", "Courier New", monospace;
+        font-size: clamp(4rem, 18vw, 7rem);
+        line-height: 1;
+        letter-spacing: 0.04em;
+      }
+      .label {
+        margin: 0 0 1.5rem;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .text {
+        margin: 0 0 2rem;
+        font-size: 13px;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      li {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      a {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 0.25rem;
+        color: #fff;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+      a:hover,
+      a:focus-visible {
+        background: #fff;
+        color: #000;
+        outline: none;
+      }
+      a span:last-child {
+        font-size: 10px;
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="label">error // not_found</p>
+      <h1 class="code">404</h1>
+      <p class="text">这个路径不在站点里。可能是链接写错了，或者页面已经搬走。</p>
+      <ul>
+        <li><a href="/"><span>回首页</span><span>home</span></a></li>
+        <li><a href="/#projects"><span>看项目</span><span>projects</span></a></li>
+        <li><a href="/#about"><span>关于</span><span>about</span></a></li>
+        <li><a href="/#contact"><span>联系</span><span>contact</span></a></li>
+      </ul>
+    </main>
+  </body>
+</html>

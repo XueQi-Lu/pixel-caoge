@@ -38,6 +38,7 @@
       content="__SITE_DESCRIPTION__"
     />
     <meta name="twitter:image" content="__OG_IMAGE_URL__" />
+    <meta name="twitter:image:alt" content="__OG_IMAGE_ALT__" />
 
     <!-- 自托管字体：先 preload，再交给 @font-face 的 font-display: swap -->
     <link
@@ -64,6 +65,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- 脚本没跑起来时至少留下身份、去向和联系方式；文案仍由构建从 site.json 注入，不另存一份。 -->
+    <noscript>
+      <main class="shell" style="padding:4rem 0 6rem">
+        <h1 style="font-size:2rem;margin:0 0 .75rem">__SITE_NAME__ · __SITE_ROLE__</h1>
+        <p style="line-height:1.8;max-width:44rem;white-space:pre-line">__SITE_TAGLINE__</p>
+        <p style="opacity:.7;margin-top:2rem">
+          这个页面需要 JavaScript 才能渲染完整内容。想直接看的话：
+        </p>
+        <ul style="line-height:2;list-style:none;padding:0;margin:0">__NOSCRIPT_LINKS__</ul>
+        <p style="margin-top:2rem">
+          邮箱：<a href="mailto:__SITE_EMAIL__">__SITE_EMAIL__</a>
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
