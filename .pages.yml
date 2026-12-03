@@ -532,7 +532,7 @@ content:
             label: 加载前说明
             type: text
             required: true
-            default: 这张卡片由第三方按你当前的出口 IP 现场生成，点了才会发请求。
+            default: 由 ipchaxun.com.cn 按你的出口 IP 现场生成，点了才加载。
             description: 说清楚数据从哪来、点了会发生什么，别藏。
           - name: button
             label: 按钮文字

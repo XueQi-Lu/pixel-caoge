@@ -296,7 +296,7 @@
   "netCard": {
     "enabled": true,
     "title": "net --ip-card",
-    "note": "这张卡片由 ipchaxun.com.cn 按你当前的出口 IP 现场画出来：默认不加载，点了才会向第三方发一次请求。",
+    "note": "由 ipchaxun.com.cn 按你的出口 IP 现场生成，点了才加载。",
     "button": "LOAD IP CARD ▸",
     "src": "https://www.ipchaxun.com.cn/card?theme=dark",
     "href": "https://www.ipchaxun.com.cn"
