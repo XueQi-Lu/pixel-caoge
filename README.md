@@ -42,13 +42,14 @@ npm run typecheck  # 只做类型检查
 ```text
 dist/
 ├── index.html
+├── 404.html               # 自带样式的静态兜底页，Cloudflare Pages 用它把未知路径返回真 404
 ├── favicon.png
 ├── images/
-│   ├── og.png             # 1200×630 分享图
-│   ├── avatar.jpg         # 1024×1024 头像
+│   ├── og.png             # 1200×630 分享图（用站点自己的字体和卡组样式渲染，见「分享图」）
+│   ├── avatar.jpg         # 720×720 头像
 │   └── npc-*.webp         # 4 张 512×512 NPC 立绘
 ├── robots.txt
-├── sitemap.xml
+├── sitemap.xml            # 构建时由 seo.domain + 构建日期生成，不再手改
 ├── _headers               # Cloudflare Pages 缓存 / 安全头
 ├── fonts/
 │   ├── vt323-latin.woff2
@@ -77,7 +78,7 @@ dist/
 | `contact` | 邮箱、社交链接数组（平台名/显示文本/链接） |
 | `footer` | 版权、页脚标语、技术栈说明、返回顶部文案、复古徽章数组（上/下行文字、链接、无障碍名、图标、纹理） |
 
-`seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接和 Person JSON-LD；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`public/robots.txt` 和 `public/sitemap.xml` 里的域名仍需手动替换。
+`seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接、Person JSON-LD 和 `dist/sitemap.xml`（`lastmod` 取构建日期）；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`index.html` 里的 `<noscript>` 兜底（姓名/职位、一句话介绍、项目入口、邮箱）同样由构建从 `site.json` 注入，所以这里不存第二份文案。只有 `public/robots.txt` 里的 sitemap 域名仍需手动替换。
 
 改完后本地检查：
 
@@ -127,29 +128,33 @@ npm run preview    # 预览 dist/
 
 SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜杠），构建时会自动写入：
 
-- `index.html`：`canonical`、`og:url`、`og:image`、`twitter:image`
+- `index.html`：`canonical`、`og:url`、`og:image`、`og:image:alt`、`twitter:image`、`twitter:image:alt`
 - Person JSON-LD 的 `url` / `image`（`sameAs` 来自 `contact.socials`）
+- `dist/sitemap.xml` 的 `<loc>` 与 `<lastmod>`（构建时生成，仓库里不再存这个文件）
 
 仍需手动替换的：
 
 - `public/robots.txt`：`Sitemap:`
-- `public/sitemap.xml`：`<loc>` 与 `<lastmod>`
 - `public/images/og.png`：右下角域名（重新生成时改）
+
+`sameAs` 会把 `contact.socials` 里的链接原样写进结构化数据，私有仓库的地址对外也是可见的（匿名访问只会拿到 404）。要么把仓库公开，要么把这类链接从 `socials` 里挪走，别指望 JSON-LD 帮你藏。
 
 ## 性能与无障碍
 
 - **字体**：`public/fonts/*.woff2` 自托管，CSS 中 `font-display: swap`；不请求 Google Fonts CDN。只有两个拉丁字体进 `index.html` preload，689KB 的中文像素字体不 preload（见「字体许可」）。
 - **动效**：无 Framer Motion；入场用 CSS class + IntersectionObserver，进度条用 CSS 变量 `--w`。
 - **低端机**：`prefers-reduced-motion: reduce` 下关闭入场位移、跑马灯、光标闪烁和过渡；打字机直接显示完整标语，阅读进度条退化为 2px 实心条。
-- **对比度**：正文使用 `text-white/70` 及以上（黑底对比度 ≥ 7:1）；`white/40` 只用于装饰括号与分隔符。
+- **对比度**：正文使用 `text-white/70` 及以上（黑底对比度 ≥ 7:1）。`white/40` 在白底合成后约等于 `#666`，只有 3.66:1，因此仅限 `aria-hidden` 的纯装饰括号与分隔符；会读出来的记号（未完成任务的 `[ ]`、页脚技术栈）用 `white/50`（≈ 4.9:1）。
 - **键盘**：首个可聚焦元素是「跳到主内容」；所有交互元素有 2px 白色 `:focus-visible` 描边；命令面板 `Ctrl/⌘+K` 开合、方向键选择、Enter 跳转、Esc 关闭，根节点带 `role="dialog"` 与 `aria-modal="true"`。
 - **卡组**：容器 `role="region"` + `aria-roledescription="carousel"`，非当前卡加 `inert` 与 `aria-hidden`，翻页后 `aria-live` 播报当前卡；拖拽要过 56px 阈值才翻页，`touch-action: pan-y` 保留纵向滚动；`prefers-reduced-motion: reduce` 下取消掀卡动画直接切换。
-- **点击区域**：导航、按钮、联系行、返回顶部均 ≥ 44px。
+- **点击区域**：导航、按钮、联系行、返回顶部、卡组翻页箭头与圆点导航均 ≥ 44px。
+- **首屏**：`index.html` 只 preload 两个拉丁字体；卡组第一张卡的立绘 `loading="eager" fetchpriority="high"`（它本来就在首屏，lazy 会让它变成延后加载的 LCP 候选），其余立绘 `loading="lazy"`。
+- **无 JS**：`<noscript>` 里留姓名/职位、一句话介绍、项目入口和邮箱，文案同样由构建注入；`public/404.html` 是完全自带样式的静态页，不依赖 bundle。
 - **装饰元素**：二进制底纹、窗口圆点、跑马灯、箭头等均标记 `aria-hidden`。
 
 ## 部署到 Cloudflare Pages（通过 GitHub 自动构建）
 
-前置：把本仓库推送到你的 GitHub 账号（本地已有 commit，尚未配置远端）。
+前置：仓库已推送到你的 GitHub 账号。
 
 1. 在 GitHub 新建仓库（例如 `personal-site`），按提示添加远端并推送：
    ```bash
@@ -174,7 +179,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 `public/_headers` 会原样复制到 `dist/_headers`，Cloudflare Pages 自动读取：
 
 - `/assets/*`、`/fonts/*`：`max-age=31536000, immutable`（文件名带 hash 或字体不常变）
-- `/`、`/index.html`：`max-age=0, must-revalidate`，保证发版后立即拿到新 HTML
+- `/`、`/index.html`、`/404.html`：`max-age=0, must-revalidate`，保证发版后立即拿到新 HTML
 - 全站追加 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`
 
 ### 自定义域名
@@ -194,7 +199,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 
 其它说明：
 
-- 当前是单页 + 锚点导航，**不需要** SPA 回退规则。若以后加 `react-router` 等前端路由，再在 `public/_redirects` 写 `/* /index.html 200`。
+- 当前是单页 + 锚点导航，**不需要** SPA 回退规则。未知路径由 Pages 拿 `dist/404.html` 返回真正的 404，不会把首页当万能页发出去（软 404）。若以后加 `react-router` 等前端路由，再在 `public/_redirects` 写 `/* /index.html 200`。
 - Cloudflare Pages 会自动执行依赖安装，不需要把 `node_modules` 或 `dist/` 提交进仓库。
 - 本地预览：`npm run preview`，默认 <http://localhost:4173>。
 
@@ -202,10 +207,10 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 
 ```text
 personal-site/
-├── index.html              # 字体 preload、SEO 占位 token（构建时注入）
+├── index.html              # 字体 preload、SEO 与 noscript 兜底占位 token（构建时注入）
 ├── package.json
 ├── package-lock.json
-├── vite.config.ts          # 构建时把 content/site.json 注入 HTML meta
+├── vite.config.ts          # 构建时把 content/site.json 注入 HTML meta、noscript 兜底与 sitemap
 ├── tailwind.config.js
 ├── postcss.config.js
 ├── tsconfig.json
@@ -215,13 +220,13 @@ personal-site/
 ├── content/
 │   └── site.json           # ← 所有可编辑内容
 ├── public/
+│   ├── 404.html            # 自带样式的静态兜底页，不依赖 bundle
 │   ├── favicon.png
 │   ├── images/
-│   │   ├── og.png          # 1200×630 分享图
-│   │   ├── avatar.jpg      # 1024×1024 头像，卡组玩家卡引用
+│   │   ├── og.png          # 1200×630 分享图（文字是烤进去的，见「分享图」）
+│   │   ├── avatar.jpg      # 720×720 头像，卡组玩家卡引用
 │   │   └── npc-*.webp      # 4 张 512×512 NPC 立绘（云岫山门录）
 │   ├── robots.txt
-│   ├── sitemap.xml
 │   ├── _headers            # 缓存与安全头
 │   └── fonts/              # 自托管 woff2 + OFL 许可证
 └── src/
@@ -266,9 +271,9 @@ personal-site/
 1. `tsconfig.json` 开 `allowJs`（`checkJs` 保持关闭），CSS/JS 用副作用 import 带进 bundle；`src/widgets/globals.d.ts` 声明 `window.CommandPalette / ScrollProgress / StackDeck / Typewriter`，业务代码不写 `any`。
 2. **在 effect 里显式 init**，别依赖组件的 `DOMContentLoaded` 自动初始化——React 挂载时那个事件早就过去了；自动初始化只在页面写了 `data-*` 属性时触发，本站走的是 SPA 渲染。
 3. `CommandPalette` 在 `init()` 里就 `querySelectorAll('[data-command-trigger]')`，所以触发按钮必须先渲染出来（同一个组件的 effect 满足这点）；`items` 必须显式传：上游默认表把 LOADOUT 指向 `#loadout`，而本站这个 section 的 id 是 `#skills`。
-4. `Typewriter.mount()` 会清空目标元素再逐字打印，因此用 `useLayoutEffect` 在浏览器绘制前接手，避免完整标语先闪一帧；段落里留一份 `invisible` 副本撑住高度，否则打字时下面的按钮会被逐行顶下去。
+4. `Typewriter.mount()` 会清空目标元素再逐字打印，因此用 `useLayoutEffect` 在浏览器绘制前接手，避免完整标语先闪一帧；段落里留一份 `invisible` 副本撑住高度，否则打字时下面的按钮会被逐行顶下去。**撑高度的副本必须和打字层用同一套换行规则**：`.tw-text` 是 `white-space: pre-wrap`，副本默认 `normal` 会把文案里的换行折成空格，段落少撑一行，末尾那行就被 `overflow-hidden` 剪掉（CMS 里换行是常见写法，窄屏最先露馅）。所以 `Hero.tsx` 的段落带 `whitespace-pre-line`。
 5. 上游 CSS 的 `font-family` 只写了拉丁等宽字体，缺 Fusion Pixel 时会回退到 Courier New → SimSun（中文变衬线）。已在 `command-palette.min.css`、`pixel-badges.css`、`stack-deck.css` 三处补了 `"Fusion Pixel 12px"`；**从合集包重新拷组件时要再补一次**，合集里还有 4 份 CSS 没这个兜底。
-6. 对上游源码只动了一处功能：`stack-deck.js` 的三条进度条原本硬写 HP/MP/XP，现在读 `data-stat-labels="甲,乙,丙"`（留空回退 HP/MP/XP），角色卡才能标上有出处的属性名。
+6. 对上游源码只动了两处功能：`stack-deck.js` 的三条进度条原本硬写 HP/MP/XP，现在读 `data-stat-labels="甲,乙,丙"`（留空回退 HP/MP/XP），角色卡才能标上有出处的属性名；第一张卡的立绘改成 `loading="eager" fetchpriority="high"`，其余仍是 `lazy`。`stack-deck.css` 另有一处非功能改动：翻页按钮与圆点导航从 40/24px 提到 44×44（移动端可点区域），并删掉了 `max-width: 520px` 里把它们缩回 38px 的覆盖。**重拷组件时这三处都要再改一遍。**
 
 ### 卡组的数据口径
 
@@ -281,7 +286,15 @@ personal-site/
 | 三条属性名与数值 | `content/personas.ts` 的 persona 数值 ×100，例如柳三娘 `motivations.wealth 0.85` → 「生计 085」 |
 | `avatar` | 游戏源图 `src/demo/sect-campaign/assets/avatars/<id>.png`（1536²）缩到 512² WebP，落在 `public/images/npc-*.webp`，单张 24.1–33.2 kB |
 
-体积影响（`npm run build` 实测）：组件源码合计 JS 22,849 B、CSS 14,676 B。产物从「未接组件」起算：四个小组件接完是 CSS 27.88 kB（gzip 6.45 kB）/ JS 263.73 kB（gzip 82.54 kB），再加 StackDeck 是 CSS 33.49 kB（gzip 7.66 kB）/ JS 271.72 kB（gzip 85.82 kB），即卡组本身 +5.61 kB CSS、+7.99 kB JS。四张 NPC 立绘合计 116.6 kB，全部同源，无外部请求。
+体积影响（`npm run build` 实测）：组件源码合计 JS 23,303 B、CSS 14,647 B。产物从「未接组件」起算：四个小组件接完是 CSS 27.88 kB（gzip 6.45 kB）/ JS 263.73 kB（gzip 82.54 kB），再加 StackDeck 是 CSS 33.51 kB（gzip 7.66 kB）/ JS 271.80 kB（gzip 85.87 kB），即卡组本身 +5.63 kB CSS、+8.07 kB JS。四张 NPC 立绘合计 116.6 kB，全部同源，无外部请求。
+
+### 分享图（`og.png`）与头像
+
+`public/images/og.png` 是 1200×630 的分享图，用站点自己的字体和卡组样式渲染出来再截图（不是另做一张海报），所以它和页面是同一套视觉语言。做法：`npm run build` 后把 `dist/` 起个本地服务，写一个临时页面引 `dist/assets/index-*.css`、贴一张 `.dk-card` 的 DOM，截图存成 `public/images/og.png`。
+
+代价要说清楚：**图上的文字是烤进去的**，CMS 改了 `hero`/`seo` 文案不会自动更新这张图；换域名时右下角那行也要重画。`og:image` 的路径本身仍由 `seo.ogImage` 注入，改的只是文件内容。
+
+`public/images/avatar.jpg` 是玩家卡立绘，720×720 / 139.8 kB（原图 1024²，首屏只需要 290px 宽的显示尺寸，缩一档省 100 kB）。
 
 ## 字体许可
 
