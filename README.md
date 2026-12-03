@@ -43,7 +43,9 @@ npm run typecheck  # 只做类型检查
 dist/
 ├── index.html
 ├── 404.html               # 自带样式的静态兜底页，Cloudflare Pages 用它把未知路径返回真 404
-├── favicon.png
+├── favicon.png            # 48×48 站标（白框神雷）
+├── favicon.ico            # 16/32/48 三层，兜住直接 GET /favicon.ico 的老浏览器
+├── apple-touch-icon.png   # 180×180，iOS 加到桌面用
 ├── images/
 │   ├── og.png             # 1200×630 分享图（用站点自己的字体和卡组样式渲染，见「分享图」）
 │   ├── avatar.jpg         # 720×720 头像
@@ -223,7 +225,9 @@ personal-site/
 │   └── site.json           # ← 所有可编辑内容
 ├── public/
 │   ├── 404.html            # 自带样式的静态兜底页，不依赖 bundle
-│   ├── favicon.png
+│   ├── favicon.png         # 48×48 站标（白框神雷）
+│   ├── favicon.ico         # 16/32/48 三层
+│   ├── apple-touch-icon.png# 180×180
 │   ├── images/
 │   │   ├── og.png          # 1200×630 分享图（文字是烤进去的，见「分享图」）
 │   │   ├── avatar.jpg      # 720×720 头像，卡组玩家卡引用
@@ -319,6 +323,14 @@ personal-site/
 代价要说清楚：**图上的文字是烤进去的**，CMS 改了 `hero`/`seo` 文案不会自动更新这张图；换域名时右下角那行也要重画。`og:image` 的路径本身仍由 `seo.ogImage` 注入，改的只是文件内容。
 
 `public/images/avatar.jpg` 是玩家卡立绘，720×720 / 139.8 kB（原图 1024²，首屏只需要 290px 宽的显示尺寸，缩一档省 100 kB）。
+
+### 站标（`favicon`）
+
+浏览器小图标是黑底 + 2px 白框 + 白色闪电（呼应首屏标语「九天玄刹，化为神雷」），跟导航栏那个白框品牌块同一套语言，纯黑白、不引外部图标库。三个文件同源同图：`favicon.png` 48×48（1.2 kB）、`favicon.ico` 16/32/48 三层（2.6 kB，兜住直接 `GET /favicon.ico` 的老浏览器）、`apple-touch-icon.png` 180×180（4.1 kB）。`index.html` 和 `public/404.html` 各自写了同一组 `<link>`——404 页不经构建注入，改图标时**两处都要改**。
+
+缓存口径和分享图/头像不一样：这三个文件名不随内容变（浏览器还会自己兜底请求 `/favicon.ico`，改名反而接不上），所以 `_headers` 里给的是 `max-age=0, must-revalidate`，而不是 `/images/*` 那种 7 天。原地换图就必须让 CDN 每次回来验证，否则旧图能顶一周——`og.png` / `avatar.jpg` 现在卡的就是这个。
+
+重做口径：写一个临时页面把 mark 画成 48 CSS px，headless Edge 用 `Emulation.setDeviceMetricsOverride` 的 `deviceScaleFactor: 4` 截成 192²，再 LANCZOS 缩到 48/32/16/180；ICO 用 Pillow `save(..., sizes=[(16,16),(32,32),(48,48)])` 一次写三层（`n_frames` 只会报 1，要读 ICO 目录头才知道真有几层）。中文像素字（如「陆」）在 16px 下会糊成一团，站标别用汉字。
 
 ## 字体许可
 
