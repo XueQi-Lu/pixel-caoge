@@ -23,7 +23,7 @@ export function Footer() {
             {footer.note}
           </p>
           <div className="flex items-center gap-4">
-            <span className="hidden text-[10px] uppercase tracking-[0.18em] text-white/40 sm:inline">
+            <span className="hidden text-[10px] uppercase tracking-[0.18em] text-white/50 sm:inline">
               {footer.tech}
             </span>
             <a

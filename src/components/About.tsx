@@ -91,7 +91,7 @@ export function About() {
                 <ul className="mt-6 space-y-3 border-t border-white/15 pt-5">
                   {about.quest.steps.map((step) => (
                     <li key={step.text} className="flex items-start gap-3 text-xs leading-5">
-                      <span className={step.done ? 'text-white' : 'text-white/40'}>
+                      <span className={step.done ? 'text-white' : 'text-white/50'}>
                         {step.done ? '[x]' : '[ ]'}
                       </span>
                       <span
