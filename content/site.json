@@ -296,10 +296,11 @@
   "netCard": {
     "enabled": true,
     "title": "net --ip-card",
-    "note": "由 ipchaxun.com.cn 按你的出口 IP 现场生成，点了才加载。",
+    "note": "向 freeipapi.com 查你当前的出口 IP，点了才发请求。",
     "button": "LOAD IP CARD ▸",
-    "src": "https://www.ipchaxun.com.cn/card?theme=dark",
-    "href": "https://www.ipchaxun.com.cn"
+    "provider": "freeipapi.com",
+    "endpoint": "https://freeipapi.com/api/json",
+    "href": "https://freeipapi.com/"
   },
   "footer": {
     "copyright": "© 2026 陆雪琪",

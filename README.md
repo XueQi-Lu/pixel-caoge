@@ -78,7 +78,7 @@ dist/
 | `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接 |
 | `loadout` | 技能槽数组、属性数组、个人特质数组 |
 | `contact` | 邮箱、社交链接数组（平台名/显示文本/链接） |
-| `netCard` | 第三方 IP 信息卡片：开关、窗口标题、说明、按钮文字、卡片地址、来源链接（见「网络信息卡片」） |
+| `netCard` | 第三方 IP 信息卡片：开关、窗口标题、说明、按钮文字、数据源名称、查询接口、来源链接（见「网络信息卡片」） |
 | `footer` | 版权、页脚标语、技术栈说明、返回顶部文案、复古徽章数组（上/下行文字、链接、无障碍名、图标、纹理） |
 
 `seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接、Person JSON-LD 和 `dist/sitemap.xml`（`lastmod` 取构建日期）；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`index.html` 里的 `<noscript>` 兜底（姓名/职位、一句话介绍、项目入口、邮箱）同样由构建从 `site.json` 注入，所以这里不存第二份文案。只有 `public/robots.txt` 里的 sitemap 域名仍需手动替换。
@@ -255,7 +255,7 @@ personal-site/
         ├── Projects.tsx    # mac 窗口式项目卡片
         ├── Loadout.tsx     # 技能 / 装备栏 / CSS 属性条
         ├── Contact.tsx
-        ├── NetCard.tsx      # 第三方 IP 卡片，点击才发请求（见「网络信息卡片」）
+        ├── NetCard.tsx      # 第三方 IP 查询卡片（卡面自己画），点击才发请求（见「网络信息卡片」）
         ├── Footer.tsx      # 二进制条 + 边框版权框 + 复古徽章
         ├── Reveal.tsx      # IntersectionObserver + CSS 入场
         └── SectionHeading.tsx
@@ -297,24 +297,28 @@ personal-site/
 
 ### 网络信息卡片（`NetCard`）
 
-联系区下方那块 `net --ip-card` 是全站唯一的外部请求，来自 <https://www.ipchaxun.com.cn>：上游按**访客自己的出口 IP** 现场画一张 560×200 的 SVG 卡（IP、归属地、运营商、ASN、风险分）。它不是 `src/widgets/` 里的原生组件，而是一个普通 React 组件，数据全在 `content/site.json` 的 `netCard`。
+联系区下方那块 `net --ip-card` 是全站唯一的外部请求：向 <https://freeipapi.com/> 查**访客自己的出口 IP**，返回一份 JSON，卡片由我们自己画。它不是 `src/widgets/` 里的原生组件，而是一个普通 React 组件，数据全在 `content/site.json` 的 `netCard`。
 
-**为什么是点击才加载**：这张卡片的代价是「每个看到它的访客都把自己的 IP 和 UA 送给了第三方」。默认不请求、点一下才请求，就把这个选择权还给访客；`enabled: false` 则整块不渲染。本地实测（清缓存 + CDP 网络事件）：进页面到滚到联系区，`ipchaxun` 请求数 0；点按钮后恰好 1 次。
+**为什么是自己画**：最早接的是 ipchaxun 现场生成的 SVG 卡片，蓝绿配色塞进黑白终端站里很违和，缩到窄屏又糊成一片。换成只返回数据的接口后，卡面用站点自己的一套语言（`egress // ip` 用 `.display` 大字，四行 `dt/dd` 与「关于我」的资料行同款），也不用再为图片尺寸做横向滚动。
+
+**为什么是这个接口**（都在浏览器里实测，不是 curl）：`freeipapi.com/api/json` 免 key、CORS 通、连打 6 次 200，耗时 1418/512/508/510/512/510 ms，返回的出口 IP 与 geojs、ipwho 一致。`ipwho.is` 字段最全，但浏览器里连续 4 次都是 `429 Rate limit exceeded`（同一台机器 curl 却是 200）——免费额度按 IP 限，共享出口一挤就没，不能赌。`api.ip.sb` 200 且 0.21 s，可本机代理把它路由到海外节点，返回了别人的 IP，本地没法验；`get.geojs.io` 稳定但没有城市级字段。
 
 状态机与口径：
 
 | 状态 | 触发 | 表现 |
 | --- | --- | --- |
 | `idle` | 初始 | 只有说明和按钮，不占卡片的位 |
-| `loading` | 点按钮 | 卡片框按 560×200 预留，框内 `requesting`，`role="status"` 播报 |
-| `ready` | `onLoad` | 图淡入，显示 `loaded` 与来源链接 |
-| `failed` | `onError` 或超过 10s 没响应 | 整块收起（不留破图），按钮回来可重试 |
+| `loading` | 点按钮 | 卡片框出现，IP 位是 `··········`、四行值 `--`，`role="status"` 播报 `querying…` |
+| `ready` | `fetch` 拿到带 IP 的返回体 | 填进真实值，显示 `ready` 与来源链接 |
+| `failed` | 请求出错、返回体没有 IP、或超过 10s 没响应 | 整块收起，按钮回来可重试 |
 
-- **不给「重新加载」**：同一个 `src` 挂在已经存在的 `<img>` 上不会再发一次请求，点了只会永远卡在 `requesting`。加载成功后就让它留着；要刷新看自己的 IP，重新进页面即可。
-- **超时兜底**：上游没有 CDN（`Server: Apache/mod_wsgi`），冷启动 TTFB 实测 3.25 s，热 0.157 s；`Cache-Control: private, max-age=300` 保证不会把别人的卡片缓存串给你。挂住 10 s 按 `failed` 处理，比让访客对着一个空框强。
-- **窄屏**：卡片缩到 300px 宽时里面的小字只有约 6px，读不了。所以卡片框是 `overflow-x-auto` + 内层 `min-width: 560px`（常量 `CARD_MIN_WIDTH`），窄屏按原尺寸横向滚动，`sm` 以下额外给一行「← 左右滑动看全卡 →」提示；宽屏 `scrollWidth == clientWidth`，不出现滚动条。换上游卡片尺寸时改这个常量。
-- **加固点**：`referrerPolicy="no-referrer"` 不给第三方带 referer；来源链接 `rel="noopener noreferrer"`；`src`/`href` 走 `asHttpUrl()`，CMS 里填了 `javascript:`/`data:` 一律当空处理（`src` 为空则整块不渲染）。滚动容器 `tabIndex={0}` + `focus-visible` 描边，键盘也能滚。
-- 390×844 下 `documentElement.scrollWidth` 仍是 390，页面级横向溢出没有增加。
+- **点击才请求**：代价是「访客把自己的 IP 送给了第三方」，所以默认一次请求都不发，点一下才发；`enabled: false` 整块不渲染。本地实测（CDP 网络事件 + 关缓存）：进页面到滚到联系区，外部请求 0；点按钮后只发 1 次 `fetch`（上游 302 到 `free.freeipapi.com`，网络事件里是 2 条）。
+- **不跳版**：行数固定 4，缺字段留 `--` 而不是删行，所以 `loading → ready` 卡片框高度不动——1280 下 255 → 255 px，390 下 251 → 251 px。整块从 173 px 长到 415 px 是点击带来的，不是布局抖动。
+- **时区不取接口值**：freeipapi 给的是一国多个时区的列表（`["Asia/Shanghai","Asia/Urumqi"]`），不如直接用访客机器的 `Intl.DateTimeFormat().resolvedOptions().timeZone` 加 `getTimezoneOffset()`，`time` 行显示成 `Asia/Shanghai UTC+08:00`。
+- **超时兜底**：接口没有 CDN，本机实测 0.5–1.4 s，尾部更长。用 `AbortController` 卡 10 s：实测请求挂住时 1.5 s 仍是 `querying…`、12 s 转 `failed` 并把按钮放回来。
+- **可以重试**：`fetch` 每次都真发请求（不像同一个 `src` 挂在已存在的 `<img>` 上不会再发一次），失败后按钮回来，点了就是重新查；成功后不给刷新按钮。
+- **加固点**：`endpoint`/`href` 走 `asHttpUrl()`，CMS 里填了 `javascript:`/`data:` 一律当空（`endpoint` 为空则整块不渲染）；`fetch` 带 `referrerPolicy: 'no-referrer'`；来源链接 `rel="noopener noreferrer"`。
+- 窄屏不再需要横向滚动：390×844 下 `documentElement.scrollWidth` 仍是 390，四行值都单行放得下。体积上 `npm run build` 现在是 JS 275.75 kB（gzip 87.19 kB）、CSS 33.84 kB（gzip 7.74 kB）。
 
 ### 分享图（`og.png`）与头像
 

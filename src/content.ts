@@ -105,13 +105,14 @@ export type Contact = {
   socials: Social[]
 }
 
-// 网络信息卡片由第三方按访客自己的出口 IP 现场生成，默认不请求，所以开关也留在内容里。
+// 网络信息由第三方按访客自己的出口 IP 现场返回，默认不请求，所以开关和接口都留在内容里。
 export type NetCard = {
   enabled: boolean
   title: string
   note: string
   button: string
-  src: string
+  provider: string
+  endpoint: string
   href: string
 }
 
@@ -175,7 +176,7 @@ const asPercent = (value: unknown, fallback = 0): number =>
 const asBoolean = (value: unknown, fallback = false): boolean =>
   typeof value === 'boolean' ? value : fallback
 
-// CMS 能改的外部 URL 只认 http(s)，别让 javascript: / data: 混进 img src 和 a href。
+// CMS 能改的外部 URL 只认 http(s)，别让 javascript: / data: 混进 fetch 目标和 a href。
 const asHttpUrl = (value: unknown): string => {
   const text = asText(value).trim()
   return /^https?:\/\//i.test(text) ? text : ''
@@ -355,7 +356,8 @@ export const netCard: NetCard = {
   title: asText(rawNetCard.title, 'net --ip-card'),
   note: asText(rawNetCard.note),
   button: asText(rawNetCard.button, 'LOAD ▸'),
-  src: asHttpUrl(rawNetCard.src),
+  provider: asText(rawNetCard.provider),
+  endpoint: asHttpUrl(rawNetCard.endpoint),
   href: asHttpUrl(rawNetCard.href),
 }
 

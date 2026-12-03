@@ -1,30 +1,100 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { netCard } from '../content'
 
 type Status = 'idle' | 'loading' | 'ready' | 'failed'
+type Row = { label: string; value: string }
+type Readout = { ip: string; rows: Row[] }
 
-// 卡片是第三方按访客自己的出口 IP 现场画的 SVG，默认一次请求都不发；点一下才加载。
-// 560×200 是上游 SVG 的固有尺寸：窄屏下按原尺寸横向滚动，缩到 300px 宽时卡里的小字读不了。
-const CARD_MIN_WIDTH = 560
-// 上游没有 CDN，冷启动实测 TTFB 到 3.3s；挂住超过这个时间就当它没响应，别一直卡在 requesting。
+// 接口按访客 IP 现查，本机实测 0.5s 到 1.4s，尾部长；挂住超过这个时间就掐掉，别一直卡在 querying。
 const TIMEOUT_MS = 10000
+const DASH = '--'
+// 查询中先按就绪后同样的行数占位，值填进来时整块高度不跳。
+const SKELETON: Row[] = [
+  { label: 'geo', value: DASH },
+  { label: 'asn', value: DASH },
+  { label: 'isp', value: DASH },
+  { label: 'time', value: DASH },
+]
+
+const str = (value: unknown): string =>
+  typeof value === 'string' && value.trim() !== '' ? value.trim() : ''
+
+const rec = (value: unknown): Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
 
 const hostOf = (href: string) => href.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
 
+// 时区按访客自己的机器算，不靠接口返回：接口给的常是全国列表，本地这个才是当前真实偏移。
+function localZone(): string {
+  const name = str(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const minutes = new Date().getTimezoneOffset()
+  const sign = minutes <= 0 ? '+' : '-'
+  const abs = Math.abs(minutes)
+  const utc = `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`
+  return [name, utc].filter(Boolean).join(' ')
+}
+
+// 出错时也回 200，所以只认 ip 字段存在；缺的项留 '--'，行数列数都不变。
+function toReadout(json: unknown): Readout | null {
+  const data = rec(json)
+  if (data.success === false) return null
+  const ip = str(data.ipAddress) || str(data.ip)
+  if (ip === '') return null
+  const geo = Array.from(
+    new Set([str(data.cityName), str(data.regionName), str(data.countryName)].filter(Boolean)),
+  ).join(' · ')
+  const asnRaw = typeof data.asn === 'number' ? String(data.asn) : str(data.asn)
+  return {
+    ip,
+    rows: [
+      { label: 'geo', value: geo },
+      { label: 'asn', value: /^\d+$/.test(asnRaw) ? `AS${asnRaw}` : asnRaw },
+      {
+        label: 'isp',
+        value: str(data.asnOrganization) || str(data.organization) || str(data.isp),
+      },
+      { label: 'time', value: localZone() },
+    ],
+  }
+}
+
 export function NetCard() {
   const [status, setStatus] = useState<Status>('idle')
+  const [readout, setReadout] = useState<Readout | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
 
-  useEffect(() => {
-    if (status !== 'loading') return
-    const timer = setTimeout(() => setStatus('failed'), TIMEOUT_MS)
-    return () => clearTimeout(timer)
-  }, [status])
+  // 组件卸载时掐掉没跑完的请求，别让回调落在已卸载的树上。
+  useEffect(() => () => abortRef.current?.abort(), [])
 
-  if (!netCard.enabled || netCard.src === '') return null
+  if (!netCard.enabled || netCard.endpoint === '') return null
+
+  const load = () => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+    setReadout(null)
+    setStatus('loading')
+    fetch(netCard.endpoint, { signal: controller.signal, referrerPolicy: 'no-referrer' })
+      .then((res) => res.json())
+      .then((json) => {
+        const next = toReadout(json)
+        if (next) {
+          setReadout(next)
+          setStatus('ready')
+        } else {
+          setStatus('failed')
+        }
+      })
+      .catch(() => setStatus('failed'))
+      .finally(() => clearTimeout(timer))
+  }
 
   const showBox = status === 'loading' || status === 'ready'
-  // 加载成功后不再给「重新加载」：同一个 src 挂在已存在的 <img> 上不会再发请求，点了只会卡在 requesting。
   const canLoad = status === 'idle' || status === 'failed'
+  const sourceLabel = netCard.provider !== '' ? netCard.provider : hostOf(netCard.href)
 
   return (
     <div className="window mt-5">
@@ -42,53 +112,40 @@ export function NetCard() {
         <p className="text-xs leading-6 text-white/70">{netCard.note}</p>
 
         {showBox && (
-          <div
-            className="mt-4 overflow-x-auto border-2 border-white bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            tabIndex={0}
-            aria-label="网络信息卡片：窄屏时可左右滚动看全"
-          >
-            <div className="relative" style={{ minWidth: CARD_MIN_WIDTH }}>
-              <img
-                src={netCard.src}
-                alt="按你当前出口 IP 生成的网络信息卡片"
-                width={CARD_MIN_WIDTH}
-                height={200}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onLoad={() => setStatus('ready')}
-                onError={() => setStatus('failed')}
-                className={`block h-auto w-full transition-opacity duration-200 ${
-                  status === 'ready' ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-              {status === 'loading' && (
-                <span className="absolute inset-0 grid place-items-center text-[10px] uppercase tracking-[0.2em] text-white/60">
-                  <span className="caret">requesting</span>
-                </span>
-              )}
+          <div className="mt-4 rounded border-2 border-white">
+            <div className="border-b-2 border-white px-4 py-4">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-white/50">egress // ip</p>
+              <p className="display mt-1 break-all text-2xl sm:text-3xl">
+                {readout ? readout.ip : '··········'}
+              </p>
             </div>
+            <dl className="divide-y divide-white/15 px-4">
+              {(readout ? readout.rows : SKELETON).map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="shrink-0 text-[9px] uppercase tracking-[0.2em] text-white/50">
+                    {row.label}
+                  </dt>
+                  <dd className="text-right text-xs leading-5 text-white">
+                    {row.value === '' ? DASH : row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-4">
           {canLoad && (
-            <button type="button" className="btn btn-solid" onClick={() => setStatus('loading')}>
+            <button type="button" className="btn btn-solid" onClick={load}>
               {netCard.button}
             </button>
           )}
 
           <span className="text-[10px] uppercase tracking-[0.16em] text-white/60" role="status">
-            {status === 'loading' && 'requesting…'}
-            {status === 'ready' && 'loaded'}
-            {status === 'failed' && 'failed // 第三方没响应'}
+            {status === 'loading' && 'querying…'}
+            {status === 'ready' && 'ready'}
+            {status === 'failed' && 'failed // 接口没给数据'}
           </span>
-
-          {showBox && (
-            <span className="text-[10px] tracking-[0.16em] text-white/60 sm:hidden">
-              ← 左右滑动看全卡 →
-            </span>
-          )}
 
           {status === 'ready' && netCard.href !== '' && (
             <a
@@ -97,7 +154,7 @@ export function NetCard() {
               rel="noopener noreferrer"
               className="text-[10px] uppercase tracking-[0.16em] text-white/70 underline-offset-4 hover:text-white hover:underline"
             >
-              {hostOf(netCard.href)} ↗
+              {sourceLabel} ↗
             </a>
           )}
         </div>

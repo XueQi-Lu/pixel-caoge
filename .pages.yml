@@ -532,24 +532,30 @@ content:
             label: 加载前说明
             type: text
             required: true
-            default: 由 ipchaxun.com.cn 按你的出口 IP 现场生成，点了才加载。
+            default: 向 freeipapi.com 查你当前的出口 IP，点了才发请求。
             description: 说清楚数据从哪来、点了会发生什么，别藏。
           - name: button
             label: 按钮文字
             type: string
             required: true
             default: "LOAD IP CARD ▸"
-          - name: src
-            label: 卡片地址
+          - name: provider
+            label: 数据源名称
+            type: string
+            required: false
+            default: freeipapi.com
+            description: 只显示在来源链接上，换成别的接口记得同步改文案。
+          - name: endpoint
+            label: 查询接口
             type: string
             required: true
-            default: "https://www.ipchaxun.com.cn/card?theme=dark"
-            description: 只认 http(s)。上游卡片是 560×200 的 SVG，窄屏按原尺寸横向滚动；换尺寸记得同步改 NetCard.tsx 里的 CARD_MIN_WIDTH。
+            default: "https://freeipapi.com/api/json"
+            description: 只认 http(s)，且必须返回带 CORS 头的 JSON：字段取 ipAddress/ip、cityName、regionName、countryName、asn、asnOrganization。时区由访客本机算，不取接口值。
           - name: href
             label: 来源链接
             type: string
             required: false
-            default: "https://www.ipchaxun.com.cn"
+            default: "https://freeipapi.com/"
             description: 留空则加载成功后不显示来源链接。
 
       - name: footer
