@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { projects, seo, site } from './src/content'
+import { log, projects, seo, site } from './src/content'
 import { escapeHtml } from './src/log/render'
 import { logPlugin } from './src/log/plugin'
 
@@ -32,6 +32,9 @@ const noScriptLinks = projects
   )
   .join('\n        ')
 
+// 日志入口只在 log.enabled 时出现，别让兜底页链到一个构建期没生成的路径。
+const noScriptLog = log.enabled ? `<li><a href="/log/">${escapeHtml(log.title)}</a></li>` : ''
+
 const tokens: Record<string, string> = {
   __SITE_TITLE__: escapeHtml(seo.title),
   __SITE_DESCRIPTION__: escapeHtml(seo.description),
@@ -40,6 +43,7 @@ const tokens: Record<string, string> = {
   __SITE_TAGLINE__: escapeHtml(site.tagline),
   __SITE_EMAIL__: escapeHtml(site.email),
   __NOSCRIPT_LINKS__: noScriptLinks,
+  __NOSCRIPT_LOG__: noScriptLog,
   __SITE_URL__: escapeHtml(siteUrl),
   __OG_IMAGE_URL__: escapeHtml(ogImageUrl),
   __OG_IMAGE_ALT__: escapeHtml(`${site.name} — 个人作品集封面`),
@@ -56,32 +60,15 @@ function siteMetaPlugin(): Plugin {
   }
 }
 
-/** sitemap 的域名和 lastmod 都跟着 site.json 与构建时间走，避免手改留下过期日期。 */
-function sitemapPlugin(): Plugin {
-  return {
-    name: 'site-sitemap',
-    generateBundle() {
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${escapeHtml(siteUrl)}</loc>
-    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>
-`,
-      })
-    },
-  }
-}
+/** sitemap 与 RSS 由 logPlugin 一起生成：它们都要读同一份 content/posts 列表。 */
 
 // 纯静态站点：构建产物固定落在 dist/，Cloudflare Pages 直接取这个目录
 export default defineConfig({
-  plugins: [react(), siteMetaPlugin(), sitemapPlugin(), logPlugin({ drafts: process.env.LOG_DRAFTS === '1' })],
+  plugins: [
+    react(),
+    siteMetaPlugin(),
+    logPlugin({ drafts: process.env.LOG_DRAFTS === '1' }),
+  ],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

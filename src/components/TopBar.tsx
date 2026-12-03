@@ -6,9 +6,14 @@ import '../widgets/command-palette.min.js'
 const links = [
   { href: '#about', label: 'ABOUT' },
   { href: '#projects', label: 'MISSIONS' },
+  { href: '/log/', label: 'LOG' },
   { href: '#skills', label: 'LOADOUT' },
   { href: '#contact', label: 'CO-OP' },
 ]
+
+// 命令面板的 target 只吃 #锚点：命中就 scrollIntoView，否则写 location.hash，跨页地址会变成 #/log/。
+// 所以 LOG 只进导航，不进面板。
+const anchors = links.filter((link) => link.href.startsWith('#'))
 
 export function TopBar() {
   const [scrolled, setScrolled] = useState(false)
@@ -27,7 +32,7 @@ export function TopBar() {
     const palette = window.CommandPalette.init({
       email: site.email,
       items: [
-        ...links.map((link, index) => ({
+        ...anchors.map((link, index) => ({
           label: link.label,
           hint: `0${index + 1}`,
           target: link.href,

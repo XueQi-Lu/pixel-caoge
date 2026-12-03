@@ -5,9 +5,10 @@
 - 纯黑底 + 纯白字，2px 白边、`rounded-lg` 窗口卡片，仿 mac 窗口条（白底 + 三个黑点）
 - 标题用 VT323（终端/CRT 字形），正文用 JetBrains Mono，中文落在 Fusion Pixel 像素字体上，均为自托管 woff2
 - `< SECTION />` 大标题、`❯` 提示符、二进制底纹、跑马灯、`[x]` 任务清单等游戏化细节
-- 单页：Hero / 关于 / 项目 / 技能 / 联系方式
+- 单页：Hero / 关于 / 项目 / 技能 / 联系方式；另有构建期静态生成的日志站 `/log`（见「日志」）
 - 入场动画全部走 CSS + IntersectionObserver，无 Framer Motion
 - 内容集中在 [`content/site.json`](./content/site.json)，后台可用 Pages CMS 直接改；`src/content.ts` 只负责类型化读取与兜底
+- 文章是 `content/posts/*.md`，构建期渲染成 HTML 落进 `dist/log/`，不引前端路由
 
 ## 技术栈
 
@@ -17,6 +18,7 @@
 | UI | React 19 + TypeScript |
 | 样式 | Tailwind CSS 3 + 少量自定义 CSS（窗口卡片、二进制底纹、跑马灯） |
 | 动效 | CSS transition/keyframes + IntersectionObserver |
+| 文章 | marked 18 + yaml 2，只在构建期（Node）跑，两个包都不进浏览器 bundle |
 | 字体 | VT323 + JetBrains Mono + Fusion Pixel 12px（中文像素字，官方 zh_hans 全量 woff2 自托管，`font-display: swap`） |
 | 部署 | Cloudflare Pages（GitHub 自动构建） |
 
@@ -35,7 +37,11 @@ npm run dev        # http://localhost:5173
 npm run build      # tsc --noEmit && vite build → dist/
 npm run preview    # http://localhost:4173 （预览构建产物）
 npm run typecheck  # 只做类型检查
+
+LOG_DRAFTS=1 npm run build   # 把 status: draft 的文章也编进 dist/log/，只在本地用
 ```
+
+`npm run dev` 里没有 `/log`：日志插件是 `apply: 'build'`，只在构建期写文件，dev server 不跑它。要看日志页必须 `npm run build && npm run preview`。
 
 构建产物结构：
 
@@ -51,7 +57,11 @@ dist/
 │   ├── avatar.jpg         # 720×720 头像
 │   └── npc-*.webp         # 4 张 512×512 NPC 立绘
 ├── robots.txt
-├── sitemap.xml            # 构建时由 seo.domain + 构建日期生成，不再手改
+├── sitemap.xml            # 首页 + /log/ + 每篇文章，由 logPlugin 生成
+├── rss.xml                # 全部文章的 RSS 2.0（不分页、不截断）
+├── log/
+│   ├── index.html         # 目录页，构建期渲染好，无 JS
+│   └── <slug>/index.html  # 每篇文章一页
 ├── _headers               # Cloudflare Pages 缓存 / 安全头
 ├── fonts/
 │   ├── vt323-latin.woff2
@@ -79,9 +89,10 @@ dist/
 | `loadout` | 技能槽数组、属性数组、个人特质数组 |
 | `contact` | 邮箱、社交链接数组（平台名/显示文本/链接） |
 | `netCard` | 第三方 IP 信息卡片：开关、窗口标题、说明、按钮文字、数据源名称、查询接口、来源链接（见「网络信息卡片」） |
+| `log` | 日志页的开关与页面文字：kicker、标题、窗口标题、说明、空列表文案、阅读时长单位、返回文案（见「日志」） |
 | `footer` | 版权、页脚标语、技术栈说明、返回顶部文案、复古徽章数组（上/下行文字、链接、无障碍名、图标、纹理） |
 
-`seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接、Person JSON-LD 和 `dist/sitemap.xml`（`lastmod` 取构建日期）；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`index.html` 里的 `<noscript>` 兜底（姓名/职位、一句话介绍、项目入口、邮箱）同样由构建从 `site.json` 注入，所以这里不存第二份文案。只有 `public/robots.txt` 里的 sitemap 域名仍需手动替换。
+`seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接、Person JSON-LD 和 `dist/sitemap.xml`（`lastmod` 取构建日期，文章页取文章日期）；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`index.html` 里的 `<noscript>` 兜底（姓名/职位、一句话介绍、项目入口、日志入口、邮箱）同样由构建从 `site.json` 注入，所以这里不存第二份文案。只有 `public/robots.txt` 里的 sitemap 域名仍需手动替换。
 
 **项目区的空位卡**：卡片是 `md:grid-cols-2` 两列，五个真项目会多出右下角一个空洞。所以 `projects` 里放了第 6 条 `EMPTY SLOT`——`href` 留空，[Projects.tsx](./src/components/Projects.tsx) 就把这张卡换成虚线框、不渲染 `VIEW MISSION`，`vite.config.ts` 的 noscript 项目清单也照旧只列有链接的 5 条。判定条件只有「`href` 为空」这一条，没有额外字段：填上链接它就变回普通项目卡。想撤掉空位就把这条删掉，两列不对称是内容数量决定的，不是布局 bug。
 
@@ -129,6 +140,56 @@ npm run preview    # 预览 dist/
 
 > Pages CMS 没有 `type: list`，数组统一用字段上的 `list: true`。
 
+## 日志（`/log`）
+
+文章是 `content/posts/*.md`，构建期由 [`src/log/plugin.ts`](./src/log/plugin.ts) 渲染成静态页发进 `dist/log/`，**不走前端路由**。这么做的理由是每篇都要有自己的 `<title>`、canonical、OG、`BlogPosting` JSON-LD 和 RSS 条目——这些在没有 JS 的抓取环境里必须是真 HTML；顺带也保住「纯静态构建」这个定位，不为了两页内容引一个 router。
+
+代价要说清楚：**顶栏和页脚在这个站里有两份实现**。React 那份是 `TopBar.tsx` / `Footer.tsx`，日志页那份是 [`src/log/render.ts`](./src/log/render.ts) 里的模板字符串（不带任何脚本，窄屏用一个紧凑链接行代替汉堡菜单）。改导航结构、改品牌块样式时**两处都要改**，和 `public/404.html` 是同一类坑。日志页顶栏只放 HOME / LOG / CO-OP 三条，不是首页那五条的裁剪。
+
+发出去的日志页里没有一个字节的脚本：目录页 0 个 `<script>`，阅读页只有 1 个 `type="application/ld+json"`（结构化数据，不是可执行代码），内联事件处理器 0 个。
+
+### 一篇文章的契约
+
+| frontmatter | 必填 | 规则 |
+| --- | --- | --- |
+| `title` | 是 | 空则构建报错 |
+| `date` | 是 | 取前 10 位 `YYYY-MM-DD`，格式不对报错；决定排序和 sitemap/RSS 的日期 |
+| `slug` | 否 | URL 段。留空则清洗文件名：转小写、去掉开头的 `YYYY-MM-DD-`、非 `[a-z0-9]` 连续变一个 `-`、去掉首尾 `-`；清洗后什么都不剩就报错（中文标题会走到这一步，此时必须补拉丁 slug，别发一个百分号编码的地址出去） |
+| `summary` | 否 | 目录页那一行。留空取正文纯文本前 120 字 |
+| `tags` | 否 | 字符串数组，空项丢掉 |
+| `status` | 否 | `draft` 时正式构建不编进产物 |
+
+排序按日期倒序、同日按 slug。缺 frontmatter、缺 `title`、`date` 不合法、`slug` 清洗后为空都是**构建期抛错**，不会静默发一个坏页面。`content/posts/` 目录不存在（一篇没写）时按空列表处理，目录页显示 `log.emptyNote`。
+
+阅读时长是估算不是实测：中文按 400 字/分、拉丁按 220 词/分，四舍五入到分钟、至少 1 分钟（`src/log/load.ts` 的 `readingMinutes()`）。CJK 只数三段码点区间（扩展 A / 基本区 / 兼容表意文字），写作十六进制区间而不是正则里的裸汉字。
+
+**正文里的原始 HTML 一律转义成可见文字**（marked 的 `html` renderer 被覆盖成 `escapeHtml`）。文章是从后台写进来的，不该有机会塞 `<script>` 或内联样式；样板草稿里就放了一条 `<script>alert(1)</script>`，实测在页面上是文字、DOM 里 `<script>alert` 计数为 0。
+
+### 排版
+
+`/log` 的正文是构建期生成的裸 HTML，没有 class 可挂，所以 `src/index.css` 末尾那段 `.log-body` 全按元素选择器写：
+
+- 文字（`h2/h3/p/ul/ol/blockquote`）压在 `max-w-[46rem]` 行长里，1280 下实测段落 736px；代码块和表格留满宽，窄屏时它们自己横向滚。
+- `pre` 带 `overflow-x-auto` + 2px 白边，`table` 是 `display: block` 的滚动容器——390×844 下 `documentElement.scrollWidth` 仍是 390，横向溢出 0。
+- 行内 `code` 用 `box-decoration-break: clone`，chip 换行时每段都带齐边框和留白，不会断成半只框。
+- 列表比正文紧一档（`li` 行高 28px、项间 4px）：位图字体本身行高就高，再套正文的 32px 会散成一段一段。
+
+### 入口与出口
+
+`/log/` 出现在四个地方：首页顶栏导航、移动端菜单、`index.html` 的 `<noscript>` 兜底列表（只在 `log.enabled` 为真时注入）、`public/404.html` 的「看日志」。
+
+**命令面板里故意没有 LOG**：`src/widgets/command-palette.min.js` 的跳转只吃 `#锚点`——命中就 `scrollIntoView`，否则写 `location.hash`，跨页地址会变成 `#/log/`。所以 `TopBar.tsx` 把进面板的项过滤成 `href.startsWith('#')` 的那几条。
+
+RSS 与 sitemap 由同一个插件生成（它们都要读同一份文章列表）：`/rss.xml` 收录全部文章、不分页不截断；`sitemap.xml` 里首页 `1.0 monthly`、`/log/` `0.8 weekly`（`lastmod` 取最新一篇）、每篇 `0.6 monthly`（`lastmod` 取文章 `date`）。`log.enabled: false` 时只发首页 sitemap，也不生成 `/log`。`_headers` 给 `/log` 和 `/log/*` 加了 `max-age=0, must-revalidate`，和 HTML 同一档。
+
+本地看草稿：`LOG_DRAFTS=1 npm run build && npm run preview`。正式构建（含 Cloudflare）不带这个变量。
+
+**后台还没接**：`.pages.yml` 目前只有 `content/site.json` 这一个固定文件，还没有文章集合，所以新增文章是往 `content/posts/` 放 `.md`。接上 `type: collection` 之后才能在后台直接写。
+
+待实测（本地验不了）：Cloudflare Pages 对无尾斜杠的 `/log/<slug>` 怎么响应。本地 `npm run preview` 是拿 SPA 兜底页发的（返回 5181 B = `index.html`），Pages 通常会 308 到带斜杠的目录页，但这条得上线才能确认。
+
+体积影响（`npm run build` 实测）：产物 JS 276.03 → 276.58 kB（gzip 87.34 → 87.62 kB），CSS 33.88 → 37.48 kB（gzip 7.75 → 8.26 kB）。JS 只涨 0.55 kB，是 `content.ts` 新增的 `log` 字段；`marked` 和 `yaml` 只在 Node 侧跑，没进 bundle。多出来的 CSS 是 `.log-body` 那一段。草稿页产物：`log/index.html` 5.71 kB（gzip 1.89）、`log/log-format/index.html` 7.22 kB（gzip 2.63）。
+
 ## 换成自己的域名
 
 SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜杠），构建时会自动写入：
@@ -154,7 +215,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 - **卡组**：容器 `role="region"` + `aria-roledescription="carousel"`，非当前卡加 `inert` 与 `aria-hidden`，翻页后 `aria-live` 播报当前卡；拖拽要过 56px 阈值才翻页，`touch-action: pan-y` 保留纵向滚动；`prefers-reduced-motion: reduce` 下取消掀卡动画直接切换。
 - **点击区域**：导航、按钮、联系行、返回顶部、卡组翻页箭头与圆点导航均 ≥ 44px。
 - **首屏**：`index.html` 只 preload 两个拉丁字体；卡组第一张卡的立绘 `loading="eager" fetchpriority="high"`（它本来就在首屏，lazy 会让它变成延后加载的 LCP 候选），其余立绘 `loading="lazy"`。
-- **无 JS**：`<noscript>` 里留姓名/职位、一句话介绍、项目入口和邮箱，文案同样由构建注入；`public/404.html` 是完全自带样式的静态页，不依赖 bundle。
+- **无 JS**：`<noscript>` 里留姓名/职位、一句话介绍、项目入口、日志入口和邮箱，文案同样由构建注入；`public/404.html` 是完全自带样式的静态页，不依赖 bundle；`/log` 整站在没有 JS 时也能读——页面本来就是构建期写好的 HTML。
 - **外部请求**：字体、图片、脚本全部同源；唯一可能发出去的外部请求是联系区的第三方 IP 卡片，它默认不加载、访客点一下才发一次请求（见「网络信息卡片」）。
 - **装饰元素**：二进制底纹、窗口圆点、跑马灯、箭头等均标记 `aria-hidden`。
 
@@ -176,7 +237,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
    | Build output directory | `dist` |
    | Root directory | `/`（仓库根目录就是项目时留空） |
    | Node version | `22`（Settings → Environment variables 添加 `NODE_VERSION=22`，或依赖 `.nvmrc`） |
-   | Environment variables | 无 |
+   | Environment variables | 无（`LOG_DRAFTS=1` 只在本地看草稿时用，别在 CI 里设，否则草稿会发上线） |
 4. **Save and Deploy**。首次构建完成后会得到 `https://<project>.pages.dev`。
 5. 之后每次 push 到 `main` 会自动构建；Pull Request 会生成预览部署。
 
@@ -185,7 +246,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 `public/_headers` 会原样复制到 `dist/_headers`，Cloudflare Pages 自动读取：
 
 - `/assets/*`、`/fonts/*`：`max-age=31536000, immutable`（文件名带 hash 或字体不常变）
-- `/`、`/index.html`、`/404.html`：`max-age=0, must-revalidate`，保证发版后立即拿到新 HTML
+- `/`、`/index.html`、`/404.html`、`/log`、`/log/*`：`max-age=0, must-revalidate`，保证发版后立即拿到新 HTML
 - 全站追加 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`
 
 ### 自定义域名
@@ -205,7 +266,7 @@ SEO 相关链接优先改 `content/site.json` 的 `seo.domain`（不带末尾斜
 
 其它说明：
 
-- 当前是单页 + 锚点导航，**不需要** SPA 回退规则。未知路径由 Pages 拿 `dist/404.html` 返回真正的 404，不会把首页当万能页发出去（软 404）。若以后加 `react-router` 等前端路由，再在 `public/_redirects` 写 `/* /index.html 200`。
+- 当前是单页 + 锚点导航，`/log` 是构建期渲染好的静态目录，**都不需要** SPA 回退规则。未知路径由 Pages 拿 `dist/404.html` 返回真正的 404，不会把首页当万能页发出去（软 404）。若以后加 `react-router` 等前端路由，再在 `public/_redirects` 写 `/* /index.html 200`。
 - Cloudflare Pages 会自动执行依赖安装，不需要把 `node_modules` 或 `dist/` 提交进仓库。
 - 本地预览：`npm run preview`，默认 <http://localhost:4173>。
 
@@ -216,7 +277,7 @@ personal-site/
 ├── index.html              # 字体 preload、SEO 与 noscript 兜底占位 token（构建时注入）
 ├── package.json
 ├── package-lock.json
-├── vite.config.ts          # 构建时把 content/site.json 注入 HTML meta、noscript 兜底与 sitemap
+├── vite.config.ts          # 构建时把 content/site.json 注入 HTML meta 与 noscript 兜底
 ├── tailwind.config.js
 ├── postcss.config.js
 ├── tsconfig.json
@@ -224,7 +285,8 @@ personal-site/
 ├── .gitignore              # node_modules / dist / env
 ├── .pages.yml              # Pages CMS 后台表单配置
 ├── content/
-│   └── site.json           # ← 所有可编辑内容
+│   ├── site.json           # ← 所有可编辑内容
+│   └── posts/              # ← 文章 markdown（frontmatter 契约见「日志」）
 ├── public/
 │   ├── 404.html            # 自带样式的静态兜底页，不依赖 bundle
 │   ├── favicon.png         # 48×48 站标（白框神雷）
@@ -240,9 +302,13 @@ personal-site/
 └── src/
     ├── main.tsx
     ├── App.tsx             # skip link、固定导航、主内容偏移、ScrollProgress 初始化
-    ├── index.css           # 字体、窗口卡片、reveal、二进制底纹、图片拖拽拦截
+    ├── index.css           # 字体、窗口卡片、reveal、二进制底纹、图片拖拽拦截、日志正文排版
     ├── content.ts          # 读取 site.json + 类型化兜底
     ├── binary.ts           # 二进制底纹的字符源（逐位哈希，避免线性公式产生整行同值）
+    ├── log/                # 只在构建期（Node）跑的日志管线，不进浏览器 bundle
+    │   ├── load.ts         # 读 content/posts/*.md：frontmatter 校验、slug 清洗、阅读时长估算、HTML 转义
+    │   ├── render.ts       # 目录页/阅读页的 HTML 模板（日志页的顶栏与页脚在这里，是第二份实现）
+    │   └── plugin.ts       # Vite 插件：emit log/<slug>/index.html、rss.xml、sitemap.xml
     ├── widgets/            # 无依赖原生小组件（见「小组件」）
     │   ├── command-palette.min.css / .js
     │   ├── pixel-badges.css
@@ -251,7 +317,7 @@ personal-site/
     │   ├── typewriter.css / .js
     │   └── globals.d.ts    # window 上的四个组件入口声明
     └── components/
-        ├── TopBar.tsx      # 滚动反色品牌块、移动端菜单、命令面板触发按钮
+        ├── TopBar.tsx      # 滚动反色品牌块、移动端菜单、命令面板触发按钮、/log 入口（只进导航不进面板）
         ├── Hero.tsx        # Hero + 角色卡组 + Ticker，标语逐字打印
         ├── About.tsx
         ├── Projects.tsx    # mac 窗口式项目卡片

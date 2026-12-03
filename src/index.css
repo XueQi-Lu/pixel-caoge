@@ -132,7 +132,7 @@
   }
 
   .nav-link {
-    @apply flex min-h-[44px] items-center px-2.5 text-[11px] uppercase tracking-[0.16em] text-white/70 transition-colors duration-150;
+    @apply flex min-h-[44px] items-center whitespace-nowrap px-2.5 text-[11px] uppercase tracking-[0.16em] text-white/70 transition-colors duration-150;
   }
 
   .nav-link:hover {
@@ -272,7 +272,17 @@
 
 .log-body {
   @apply text-[15px] leading-8 text-white/85;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* 文字压在 46rem 行长里读着不累；代码块和表格留满宽，窄屏时它们自己横向滚。 */
+.log-body > h2,
+.log-body > h3,
+.log-body > p,
+.log-body > ul,
+.log-body > ol,
+.log-body > blockquote {
+  @apply max-w-[46rem];
 }
 
 .log-body > * + * {
@@ -280,7 +290,7 @@
 }
 
 .log-body h2 {
-  @apply mt-10 text-xl text-white sm:text-2xl;
+  @apply mt-10 text-2xl text-white;
 }
 
 .log-body h3 {
@@ -289,6 +299,7 @@
 
 .log-body a {
   @apply text-white underline decoration-white/40 underline-offset-4 transition-colors duration-150;
+  overflow-wrap: anywhere;
 }
 
 .log-body a:hover {
@@ -296,15 +307,22 @@
 }
 
 .log-body ul {
-  @apply list-disc space-y-2 pl-6;
+  @apply list-disc space-y-1 pl-6;
 }
 
 .log-body ol {
-  @apply list-decimal space-y-2 pl-6;
+  @apply list-decimal space-y-1 pl-6;
+}
+
+/* 列表项比正文紧一档：位图字体本身行高就高，再套 32px 会散成一段一段。 */
+.log-body li {
+  @apply leading-7;
 }
 
 .log-body code {
   @apply border border-white/25 bg-white/[0.06] px-1.5 py-0.5 text-[13px] text-white;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* 代码块自己横向滚，别把整页顶出 390 的视口宽度。 */
