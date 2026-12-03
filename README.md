@@ -121,22 +121,28 @@ npm run preview    # 预览 dist/
 
 1. 进入「站点内容」，表单按「站点与 SEO / 首屏 / 关于我 / 项目 / 技能 / 联系方式 / 网络信息卡片 / 页脚」分组。
 2. 修改文字、增删列表项；图片字段有三个——`seo.ogImage`（分享图）、`hero.avatar`（玩家卡头像）、`deck[].avatar`（每张角色卡的立绘）。上传后会存到 `public/images/`，页面里用 `/images/...` 引用。若后台写回的是 `public/images/...`，`src/content.ts` 的 `asAsset()` 会归一化成 `/images/...`。
-3. 点 **Save**（保存）→ Pages CMS 提交 commit → Cloudflare Pages 检测到新 commit 后自动构建发布。
-4. 到 Cloudflare Pages 的 Deployments 看构建状态，完成后刷新线上站点确认。
+3. 写日志：进「日志文章」→ **写一篇文章** → 填标题、slug、日期、正文；`status` 保持 `draft` 就只算存稿，选成 `published` 下次构建才会出现在 `/log`。字段含义见「日志」。
+4. 点 **Save**（保存）→ Pages CMS 提交 commit → Cloudflare Pages 检测到新 commit 后自动构建发布。
+5. 到 Cloudflare Pages 的 Deployments 看构建状态，完成后刷新线上站点确认。
 
 `.pages.yml` 关键配置：
 
 | 配置 | 作用 |
 | --- | --- |
 | `media[0].input: public/images` / `output: /images` | 后台上传的图片落在 `public/images/`，页面里用 `/images/...` 引用 |
-| `content[0].type: file` + `path: content/site.json` | 整个站点内容是一个固定 JSON 文件，不是文章集合 |
+| `content[0].type: file` + `path: content/site.json` | 站点内容是**一个固定 JSON 文件**，一个表单改全站 |
+| `content[1].type: collection` + `path: content/posts` | 日志是一个**文件夹**，每个 `.md` 一条；写文章的字段和取值约束见「日志」 |
 | `fields` | 表单字段树，与 `content/site.json` 的键一一对应 |
 | `type: string` / `text` | 单行文本 / 多行文本 |
 | `type: number` / `boolean` | 数字 / 开关 |
 | `type: image` | 图片选择器（`options.media: images` 绑定上面的媒体目录） |
+| `type: select` | 固定选项下拉（`options.values`），文章的 `status` 用它 |
+| `type: date` | 日期，`options: { time: false, format: yyyy-MM-dd }` |
+| `type: rich-text` | 可视化编辑器，存成 Markdown；字段名叫 `body` 时内容写在分隔符下面 |
 | `type: object` + `fields` | 嵌套对象 |
 | `list: true` | 数组/重复项；配合 `object` 是对象数组，配合 `string`/`text` 是字符串数组 |
-| `required` / `default` | 必填与默认值，新建或清空时给编辑者参考 |
+| `required` / `default` / `pattern` | 必填、新建时的默认值、`string`/`text` 的正则校验 |
+| `filename` / `view`（集合专用） | 新建时的文件名模板、列表的列与默认排序 |
 
 > Pages CMS 没有 `type: list`，数组统一用字段上的 `list: true`。
 
@@ -184,7 +190,15 @@ RSS 与 sitemap 由同一个插件生成（它们都要读同一份文章列表�
 
 本地看草稿：`LOG_DRAFTS=1 npm run build && npm run preview`。正式构建（含 Cloudflare）不带这个变量。
 
-**后台还没接**：`.pages.yml` 目前只有 `content/site.json` 这一个固定文件，还没有文章集合，所以新增文章是往 `content/posts/` 放 `.md`。接上 `type: collection` 之后才能在后台直接写。
+**后台已接**：`.pages.yml` 里多了一个 `type: collection` 的 `posts`（`path: content/posts`），在后台点「写一篇文章」就能发，不用再往仓库放 `.md`。几处是有意的：
+
+- `filename: "{year}-{month}-{day}-{fields.slug}.md"`——文件名跟 slug 走，不用中文标题，免得产出百分号编码的 URL 段。
+- `slug` 必填，带 `pattern: ^[a-z0-9]+(-[a-z0-9]+)*$`。地址 `/log/<slug>/` 取的是 frontmatter 里的 `slug`，所以在后台重命名文件不动地址；改 slug 才会断链。
+- `status` 是 `type: select`（`draft` / `published`），`default: draft`——新文章默认不进线上产物，选成 published 才会被正式构建收进去。
+- `body` 用 `type: rich-text`：Pages CMS 默认把富文本存成 Markdown，且字段名叫 `body` 时它写在分隔符下面而不是 front matter 里，正好是 `src/log/load.ts` 读的那一段。图片接 `media: images`（`public/images` → `/images/…`）。**故意没配 `html.keep`**：留下来的原始 HTML 会被我们的渲染器转义成正文文字，与其给一个「看着能用其实会变成文字」的口子，不如让编辑器只出 Markdown。
+- `view` 按 `date` 倒序，列 `title / date / status / tags`。
+
+按后台会写出的形状本地跑过一遍（`date: '2026-12-03T00:00'`——带引号带时间、中文标题、`tags: [模拟, cms-round-trip]`、正文含代码块与图片）：`dateOf()` 只取 `^\d{4}-\d{2}-\d{2}` 前缀，带不带引号/时间都归一成 `2026-12-03`；`log/zz-cms-sim/index.html`、RSS 的 `<item>`、sitemap 条目都生成了；`![图](/images/og.png)` 原样变成 `<img src="/images/og.png" alt="图">`；正文里手写的 `<div>` 转义成可见文字。验完删掉了，仓库里只剩那篇 draft 样板。Pages CMS 读的是 GitHub 仓库，所以「在后台写文章」的前提是这份 `.pages.yml` 已经推上去。
 
 待实测（本地验不了）：Cloudflare Pages 对无尾斜杠的 `/log/<slug>` 怎么响应。本地 `npm run preview` 是拿 SPA 兜底页发的（返回 5181 B = `index.html`），Pages 通常会 308 到带斜杠的目录页，但这条得上线才能确认。
 

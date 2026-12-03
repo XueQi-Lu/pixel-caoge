@@ -631,3 +631,71 @@ content:
                 type: string
                 default: ""
                 description: 只认 grid 或 scan；留空不加纹理。
+
+  - name: posts
+    label: 日志文章
+    icon: News01
+    type: collection
+    path: content/posts
+    filename: "{year}-{month}-{day}-{fields.slug}.md"
+    create:
+      label: 写一篇文章
+    view:
+      fields: [title, date, status, tags]
+      primary: title
+      sort: [date, title, status]
+      search: [title, summary, tags]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+        options:
+          maxlength: 120
+        description: 目录页和文章页都原样显示，中文没问题。文件名不用它，看下面的 slug。
+      - name: slug
+        label: 地址（slug）
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: 只用小写字母、数字和单个连字符，例如 log-format
+        description: 文章地址是 /log/<slug>/，发布后别改，改了旧链接就断。新建时可以先填一个占位的。
+      - name: date
+        label: 发布日期
+        type: date
+        required: true
+        options:
+          time: false
+          format: yyyy-MM-dd
+        description: 决定目录页排序、页面上的日期和 RSS 的 pubDate。新建时默认是今天。
+      - name: status
+        label: 状态
+        type: select
+        required: true
+        default: draft
+        options:
+          values: [draft, published]
+          placeholder: 选一个
+        description: draft 只在本地 LOG_DRAFTS=1 构建时可见，线上产物里没有；确认要公开再选 published。
+      - name: summary
+        label: 摘要
+        type: text
+        options:
+          maxlength: 160
+        description: 目录页和 RSS 里显示的那一行。留空则自动取正文前 120 字。
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+        description: 只做展示，暂时不参与筛选，中文可以。
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          media: images
+          rename: safe
+        description: 存成 Markdown。图片从「站点图片」库里选，会传到 public/images。原始 HTML 会被转义成正文文字，不是标签。
