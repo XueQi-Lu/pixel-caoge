@@ -75,13 +75,15 @@ dist/
 | `hero` | 姓名、handle、职位、等级、所在地、状态、一句话介绍、头像、首屏数据 |
 | `deck` | 首屏角色卡（玩家卡之外的 4 张）：卡号、角色名、身份、等级、三条属性名与数值、门路、所在地、立绘 |
 | `about` | 自我介绍段落数组、基本资料、当前主线任务（标题/说明/进度/步骤） |
-| `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接 |
+| `projects` | 项目数组：编号、标题、简介、标签、状态/稀有度、年份、链接（`href` 留空 = 虚线空位卡，见「空位卡」） |
 | `loadout` | 技能槽数组、属性数组、个人特质数组 |
 | `contact` | 邮箱、社交链接数组（平台名/显示文本/链接） |
 | `netCard` | 第三方 IP 信息卡片：开关、窗口标题、说明、按钮文字、数据源名称、查询接口、来源链接（见「网络信息卡片」） |
 | `footer` | 版权、页脚标语、技术栈说明、返回顶部文案、复古徽章数组（上/下行文字、链接、无障碍名、图标、纹理） |
 
 `seo.domain` 会自动生成 `index.html` 的 canonical、OG/Twitter 链接、Person JSON-LD 和 `dist/sitemap.xml`（`lastmod` 取构建日期）；`seo.ogImage` 对应的图片放在 `public/images/`，构建后路径为 `/images/og.png`。`index.html` 里的 `<noscript>` 兜底（姓名/职位、一句话介绍、项目入口、邮箱）同样由构建从 `site.json` 注入，所以这里不存第二份文案。只有 `public/robots.txt` 里的 sitemap 域名仍需手动替换。
+
+**项目区的空位卡**：卡片是 `md:grid-cols-2` 两列，五个真项目会多出右下角一个空洞。所以 `projects` 里放了第 6 条 `EMPTY SLOT`——`href` 留空，[Projects.tsx](./src/components/Projects.tsx) 就把这张卡换成虚线框、不渲染 `VIEW MISSION`，`vite.config.ts` 的 noscript 项目清单也照旧只列有链接的 5 条。判定条件只有「`href` 为空」这一条，没有额外字段：填上链接它就变回普通项目卡。想撤掉空位就把这条删掉，两列不对称是内容数量决定的，不是布局 bug。
 
 改完后本地检查：
 
@@ -318,7 +320,7 @@ personal-site/
 - **超时兜底**：接口没有 CDN，本机实测 0.5–1.4 s，尾部更长。用 `AbortController` 卡 10 s：实测请求挂住时 1.5 s 仍是 `querying…`、12 s 转 `failed` 并把按钮放回来。
 - **可以重试**：`fetch` 每次都真发请求（不像同一个 `src` 挂在已存在的 `<img>` 上不会再发一次），失败后按钮回来，点了就是重新查；成功后不给刷新按钮。
 - **加固点**：`endpoint`/`href` 走 `asHttpUrl()`，CMS 里填了 `javascript:`/`data:` 一律当空（`endpoint` 为空则整块不渲染）；`fetch` 带 `referrerPolicy: 'no-referrer'`；来源链接 `rel="noopener noreferrer"`。
-- 窄屏不再需要横向滚动：390×844 下 `documentElement.scrollWidth` 仍是 390，四行值都单行放得下。体积上 `npm run build` 现在是 JS 275.75 kB（gzip 87.19 kB）、CSS 33.84 kB（gzip 7.74 kB）。
+- 窄屏不再需要横向滚动：390×844 下 `documentElement.scrollWidth` 仍是 390，四行值都单行放得下。体积上 `npm run build` 现在是 JS 276.03 kB（gzip 87.34 kB）、CSS 33.88 kB（gzip 7.75 kB）。
 
 ### 分享图（`og.png`）与头像
 

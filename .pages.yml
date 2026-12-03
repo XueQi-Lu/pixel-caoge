@@ -369,9 +369,9 @@ content:
           - name: href
             label: 项目链接
             type: string
-            required: true
+            required: false
             default: https://github.com/your-handle
-            description: 仓库地址、线上地址或 Case Study 链接。
+            description: 仓库地址、线上地址或 Case Study 链接。留空这张卡就变成空位：虚线框、不显示 VIEW MISSION，也不会进 noscript 的项目清单。
 
       - name: projectsNote
         label: 项目区收尾文案

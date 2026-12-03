@@ -205,6 +205,18 @@
       "rarity": "EPIC",
       "year": "2026",
       "href": "https://github.com/ailciat/zhuxian-characters"
+    },
+    {
+      "code": "06",
+      "title": "EMPTY SLOT",
+      "summary": "坑位先留着，下一条还没定。想一起做的话，从联系区把想法丢过来。",
+      "tags": [
+        "占位",
+        "open slot"
+      ],
+      "rarity": "EMPTY",
+      "year": "--",
+      "href": ""
     }
   ],
   "projectsNote": "只放了五个，其余的在 github.com/ailciat 翻得到。按方向看：AI 玩法、Android、桌面工具、角色卡。",

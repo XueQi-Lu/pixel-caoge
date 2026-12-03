@@ -1,8 +1,11 @@
-import { projects, projectsNote } from '../content'
+import { projects, projectsNote, type Project } from '../content'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
 const GLYPHS = ['</>', '//', '{}', '[]'] as const
+// 空位卡固定用 []：空的方括号比按序号轮到的符号更像「这里还空着」。
+const glyphOf = (project: Project, index: number) =>
+  project.href === '' ? '[]' : GLYPHS[index % GLYPHS.length]
 
 export function Projects() {
   return (
@@ -13,7 +16,12 @@ export function Projects() {
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {projects.map((project, index) => (
             <Reveal key={project.code} delay={index * 60} className="h-full">
-              <article className="window card-lift group flex h-full flex-col">
+              {/* 链接留空就是空位卡：虚线框、不给 VIEW MISSION，视觉上明确它不是第六个真项目。 */}
+              <article
+                className={`window card-lift group flex h-full flex-col ${
+                  project.href === '' ? 'border-dashed' : ''
+                }`}
+              >
                 <div className="window-bar">
                   <div className="window-dots" aria-hidden="true">
                     <span />
@@ -31,7 +39,7 @@ export function Projects() {
                       className="display text-3xl leading-none text-white/20 transition-colors group-hover:text-white/40"
                       aria-hidden="true"
                     >
-                      {GLYPHS[index % GLYPHS.length]}
+                      {glyphOf(project, index)}
                     </span>
                   </div>
 
@@ -51,17 +59,19 @@ export function Projects() {
                     ))}
                   </ul>
 
-                  <a
-                    href={project.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-5 inline-flex min-h-[44px] w-fit items-center gap-2 border-t border-white/15 pt-2 text-[10px] uppercase tracking-[0.18em] text-white/80 transition-colors hover:text-white"
-                  >
-                    VIEW MISSION
-                    <span className="arrow-shift" aria-hidden="true">
-                      →
-                    </span>
-                  </a>
+                  {project.href !== '' && (
+                    <a
+                      href={project.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-5 inline-flex min-h-[44px] w-fit items-center gap-2 border-t border-white/15 pt-2 text-[10px] uppercase tracking-[0.18em] text-white/80 transition-colors hover:text-white"
+                    >
+                      VIEW MISSION
+                      <span className="arrow-shift" aria-hidden="true">
+                        →
+                      </span>
+                    </a>
+                  )}
                 </div>
               </article>
             </Reveal>
