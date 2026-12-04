@@ -1,13 +1,13 @@
 {
   "seo": {
     "title": "陆雪琪的草阁",
-    "description": "陆雪琪（@ailciat）的个人作品集：会自己作息的 AI NPC 工具与门派经营演示、Android 投屏播放器、桌面视频提取工具、角色卡蒸馏。项目、技能与联系方式集中在一页。",
+    "description": "陆雪琪（@Xue_Qi_Lu）的个人作品集：会自己作息的 AI NPC 工具与门派经营演示、Android 投屏播放器、桌面视频提取工具、角色卡蒸馏。项目、技能与联系方式集中在一页。",
     "domain": "https://www.luxueqi.cc.cd",
     "ogImage": "/images/og.png"
   },
   "hero": {
     "name": "XueQi Lu",
-    "handle": "@ailciat",
+    "handle": "@Xue_Qi_Lu",
     "role": "AI GAMEPLAY & TOOLING",
     "level": 27,
     "location": "REMOTE / CN",
@@ -215,7 +215,8 @@
         "open slot"
       ],
       "rarity": "EMPTY",
-      "year": "--"
+      "year": "--",
+      "href": "https://github.com/your-handle"
     }
   ],
   "projectsNote": "只放了五个，其余的在 github.com/ailciat 翻得到。按方向看：AI 玩法、Android、桌面工具、角色卡。",
@@ -288,9 +289,9 @@
         "href": "https://github.com/ailciat"
       },
       {
-        "label": "AI NPC 工具",
-        "value": "ailciat/npc-agent",
-        "href": "https://github.com/ailciat/npc-agent"
+        "label": "X",
+        "value": "@Xue_Qi_Lu",
+        "href": "https://x.com/Xue_Qi_Lu"
       },
       {
         "label": "山门录演示",
@@ -298,7 +299,7 @@
         "href": "https://modelscope.cn/studios/awazas/npc-agent-sect"
       },
       {
-        "label": "桌面工具",
+        "label": "桌面视频下载工具",
         "value": "ailciat/bili-extractor",
         "href": "https://github.com/ailciat/bili-extractor"
       }
