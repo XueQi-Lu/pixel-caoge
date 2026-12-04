@@ -1,47 +1,19 @@
 import { Fragment, useEffect, useState } from 'react'
 import { site } from '../content'
-import '../widgets/command-palette.min.css'
-import '../widgets/command-palette.min.js'
 
 const links = [
   { href: '#about', label: 'ABOUT' },
   { href: '#projects', label: 'MISSIONS' },
-  { href: '/log/', label: 'LOG' },
   { href: '#skills', label: 'LOADOUT' },
   { href: '#contact', label: 'CO-OP' },
+  { href: 'https://bbs.luxueqi.cc.cd', label: 'BBS' },
 ]
 
-// 命令面板的 target 只吃 #锚点：命中就 scrollIntoView，否则写 location.hash，跨页地址会变成 #/log/。
-// 所以 LOG 只进导航，不进面板。
-const anchors = links.filter((link) => link.href.startsWith('#'))
+const isExternal = (href: string) => href.startsWith('http')
 
 export function TopBar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [shortcut, setShortcut] = useState('CTRL K')
-
-  useEffect(() => {
-    if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) {
-      setShortcut('⌘K')
-    }
-  }, [])
-
-  // 组件在 init() 里 querySelectorAll('[data-command-trigger]')，所以触发按钮必须先渲染出来。
-  // items 也要显式传：默认表把 LOADOUT 指向 #loadout，而本站该 section 的 id 是 #skills。
-  useEffect(() => {
-    const palette = window.CommandPalette.init({
-      email: site.email,
-      items: [
-        ...anchors.map((link, index) => ({
-          label: link.label,
-          hint: `0${index + 1}`,
-          target: link.href,
-        })),
-        { label: 'COPY EMAIL', hint: 'CLIPBOARD', action: 'copy' },
-      ],
-    })
-    return () => palette.destroy()
-  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -83,7 +55,11 @@ export function TopBar() {
                   /
                 </span>
               ) : null}
-              <a href={link.href} className="nav-link">
+              <a
+                href={link.href}
+                className="nav-link"
+                {...(isExternal(link.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
+              >
                 {link.label}
               </a>
             </Fragment>
@@ -91,14 +67,6 @@ export function TopBar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            data-command-trigger
-            className="btn hidden px-3 text-[10px] sm:inline-flex"
-            aria-label="打开命令面板"
-          >
-            {shortcut}
-          </button>
           <span className="hidden items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-white/60 lg:flex">
             <span className="h-2 w-2 bg-white" aria-hidden="true" />
             {site.status}
@@ -131,6 +99,7 @@ export function TopBar() {
                 key={link.href}
                 href={link.href}
                 className="flex min-h-[48px] items-center justify-between border-b border-white/10 text-[12px] uppercase tracking-[0.18em] text-white/80"
+                {...(isExternal(link.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
                 onClick={() => setOpen(false)}
               >
                 <span>{link.label}</span>

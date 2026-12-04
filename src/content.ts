@@ -116,19 +116,6 @@ export type NetCard = {
   href: string
 }
 
-// 日志页是构建期从 content/posts/*.md 静态生成的，这里只放页面上的说明文字。
-export type Log = {
-  enabled: boolean
-  kicker: string
-  title: string
-  windowTitle: string
-  note: string
-  emptyNote: string
-  readLabel: string
-  backLog: string
-  backHome: string
-}
-
 export type Badge = {
   top: string
   sub: string
@@ -162,7 +149,6 @@ export type SiteContent = {
   loadout: Loadout
   contact: Contact
   netCard: NetCard
-  log: Log
   footer: Footer
 }
 
@@ -222,7 +208,6 @@ const rawQuest = asRecord(rawAbout.quest)
 const rawLoadout = asRecord(root.loadout)
 const rawContact = asRecord(root.contact)
 const rawNetCard = asRecord(root.netCard)
-const rawLog = asRecord(root.log)
 const rawFooter = asRecord(root.footer)
 
 const heroName = asText(rawHero.name, 'YOUR NAME')
@@ -376,18 +361,6 @@ export const netCard: NetCard = {
   href: asHttpUrl(rawNetCard.href),
 }
 
-export const log: Log = {
-  enabled: asBoolean(rawLog.enabled, false),
-  kicker: asText(rawLog.kicker, '~/log'),
-  title: asText(rawLog.title, 'LOG'),
-  windowTitle: asText(rawLog.windowTitle, 'log --index'),
-  note: asText(rawLog.note),
-  emptyNote: asText(rawLog.emptyNote),
-  readLabel: asText(rawLog.readLabel, 'MIN READ'),
-  backLog: asText(rawLog.backLog, '← LOG'),
-  backHome: asText(rawLog.backHome, '← HOME'),
-}
-
 const footerBadges: Badge[] = asList(rawFooter.badges)
   .map((item) => {
     const badge = asRecord(item)
@@ -420,7 +393,6 @@ export const content: SiteContent = {
   loadout,
   contact,
   netCard,
-  log,
   footer,
 }
 

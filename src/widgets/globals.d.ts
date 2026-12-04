@@ -1,19 +1,6 @@
 // src/widgets/*.js 是上游发布的 IIFE，只往 window 上挂 API，本身没有类型。
-type WidgetCommand = {
-  label: string
-  hint?: string
-  target?: string
-  action?: string
-}
-
 type WidgetHandle = {
   update(): void
-  destroy(): void
-}
-
-type PaletteHandle = {
-  open(): void
-  close(): void
   destroy(): void
 }
 
@@ -31,9 +18,6 @@ type DeckHandle = {
 
 declare global {
   interface Window {
-    CommandPalette: {
-      init(options?: { email?: string; items?: WidgetCommand[] }): PaletteHandle
-    }
     ScrollProgress: {
       init(options?: { label?: string }): WidgetHandle
     }
