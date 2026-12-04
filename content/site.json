@@ -6,25 +6,25 @@
     "ogImage": "/images/og.png"
   },
   "hero": {
-    "name": "陆雪琪",
+    "name": "XueQi Lu",
     "handle": "@ailciat",
     "role": "AI GAMEPLAY & TOOLING",
     "level": 27,
-    "location": "重 庆 / 中 国",
+    "location": "REMOTE / CN",
     "status": "OPEN TO CO-OP",
     "tagline": "九天玄刹，化为神雷；煌煌天威，以剑引之。\n前端、后端、Android，和一点点不该放进生产环境的 C#。",
     "avatar": "/images/avatar.jpg",
     "stats": [
       {
-        "label": "LEVEL",
+        "label": "等级",
         "value": "27"
       },
       {
-        "label": "REPOS",
+        "label": "名称",
         "value": "05"
       },
       {
-        "label": "COMMITS",
+        "label": "经验",
         "value": "464"
       }
     ]
@@ -215,8 +215,7 @@
         "open slot"
       ],
       "rarity": "EMPTY",
-      "year": "--",
-      "href": ""
+      "year": "--"
     }
   ],
   "projectsNote": "只放了五个，其余的在 github.com/ailciat 翻得到。按方向看：AI 玩法、Android、桌面工具、角色卡。",
@@ -315,8 +314,8 @@
     "href": "https://freeipapi.com/"
   },
   "footer": {
-    "copyright": "© 2026 陆雪琪",
-    "note": "天苍苍 · 地茫茫",
+    "copyright": "© 2026 XueQi Lu",
+    "note": "世间纷争转念空 · 咫尺天琊浸苍穹",
     "tech": "VITE + REACT + TAILWIND",
     "backToTop": "BACK TO TOP ↑",
     "badges": [
