@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.luxueqi.cc.cd/sitemap.xml
+Sitemap: https://www.304307.xyz/sitemap.xml

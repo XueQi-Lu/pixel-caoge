@@ -5,7 +5,7 @@
 - 纯黑底 + 纯白字，2px 白边、`rounded-lg` 窗口卡片，仿 mac 窗口条（白底 + 三个黑点）
 - 标题用 VT323（终端/CRT 字形），正文用 JetBrains Mono，中文落在 Fusion Pixel 像素字体上，均为自托管 woff2
 - `< SECTION />` 大标题、`❯` 提示符、二进制底纹、跑马灯、`[x]` 任务清单等游戏化细节
-- 单页：Hero / 关于 / 项目 / 技能 / 联系方式；顶栏最后一条是站外的 BBS（`https://bbs.luxueqi.cc.cd`，新标签打开）
+- 单页：Hero / 关于 / 项目 / 技能 / 联系方式；顶栏最后一条是站外的 BBS（`https://bbs.304307.xyz`，新标签打开）
 - 入场动画全部走 CSS + IntersectionObserver，无 Framer Motion
 - 内容集中在 [`content/site.json`](./content/site.json)，后台可用 Pages CMS 直接改；`src/content.ts` 只负责类型化读取与兜底
 

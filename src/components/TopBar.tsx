@@ -6,7 +6,7 @@ const links = [
   { href: '#projects', label: 'MISSIONS' },
   { href: '#skills', label: 'LOADOUT' },
   { href: '#contact', label: 'CO-OP' },
-  { href: 'https://bbs.luxueqi.cc.cd', label: 'BBS' },
+  { href: 'https://bbs.304307.xyz', label: 'BBS' },
 ]
 
 const isExternal = (href: string) => href.startsWith('http')
