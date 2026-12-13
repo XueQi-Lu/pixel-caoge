@@ -1,9 +1,9 @@
 {
-  "name": "personal-site",
+  "name": "pixel-caoge",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Monochrome terminal-styled personal portfolio, static build for Cloudflare Pages",
+  "description": "Pixel Caoge — terminal-styled personal portfolio template, static build for Cloudflare Pages",
   "engines": {
     "node": ">=20.19.0 <23"
   },

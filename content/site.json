@@ -1,18 +1,18 @@
 {
   "seo": {
-    "title": "陆雪琪的草阁",
-    "description": "陆雪琪（@Xue_Qi_Lu）的个人作品集：会自己作息的 AI NPC 工具与门派经营演示、Android 投屏播放器、桌面视频提取工具、角色卡蒸馏。项目、技能与联系方式集中在一页。",
-    "domain": "https://www.304307.xyz",
+    "title": "林小满的像素草阁",
+    "description": "林小满（@your-handle）的个人作品集示例：项目、技能与联系方式集中在一页。部署前请换成自己的介绍。",
+    "domain": "https://your-domain.example",
     "ogImage": "/images/og.png"
   },
   "hero": {
-    "name": "XueQi Lu",
-    "handle": "@Xue_Qi_Lu",
-    "role": "AI GAMEPLAY & TOOLING",
+    "name": "Xiaoman Lin",
+    "handle": "@your-handle",
+    "role": "FULL-STACK DEVELOPER",
     "level": 27,
-    "location": "REMOTE / CN",
-    "status": "OPEN TO CO-OP",
-    "tagline": "九天玄刹，化为神雷；煌煌天威，以剑引之。\n前端、后端、Android，和一点点不该放进生产环境的 C#。",
+    "location": "REMOTE",
+    "status": "OPEN TO WORK",
+    "tagline": "把想法做成能跑起来的产品。\n前端、后端，和一点点像素风。",
     "avatar": "/images/avatar.jpg",
     "stats": [
       {
@@ -97,22 +97,21 @@
   ],
   "about": {
     "paragraphs": [
-      "你好，我是陆雪琪。写代码像练剑：先把最小可跑的一式打出来，再回头修身法。手上最主要的一个是 npc-agent——把玩家的一句话变成有记忆、有关系、可回放的 NPC 反应，游戏只负责把结果演出来。它跑起来的演示就是「云岫山门录」：一百多个 NPC 按自己的作息走动、搭话、记仇。",
-      "比起 demo，我更喜欢能长期用的东西：Android 上自己写的投屏播放器、桌面上点一次就下完 1080P 的 B 站工具、把小说原文蒸馏成真的会拒绝人的角色卡。栈偏 TypeScript、Kotlin 和 C#，模型只在确实需要时才请进来，进来了也得能被验证——不接受只在测试里成立的闭环。",
-      "名字取自《诛仙》，是同人笔名，与任何官方作品无关。目前开放合作与外包，欢迎带着具体问题来聊；「想做个有 NPC 的东西」也算问题。"
+      "你好，我是林小满，这是一个示例人物。把这里换成你的自我介绍：你做什么、擅长什么、正在寻找什么机会。",
+      "第二段可以写你的工作方式与代表项目。内容都在 content/site.json，改完重新构建即可。"
     ],
     "facts": [
       {
         "label": "BASE",
-        "value": "REMOTE / CN"
+        "value": "REMOTE"
       },
       {
         "label": "CLASS",
-        "value": "AI GAMEPLAY"
+        "value": "FULL-STACK"
       },
       {
         "label": "SINCE",
-        "value": "2019"
+        "value": "2020"
       },
       {
         "label": "LANG",
@@ -120,20 +119,20 @@
       }
     ],
     "quest": {
-      "title": "主线任务：让山门里的人自己活着",
-      "detail": "正在收尾 NPC 的真实闭环：移动、日结算、记忆都要从世界状态里长出来，而不是在脚本里演一遍给人看。同时开放新的合作档期，想做带角色、带记忆、能自主行动的系统可以直接来。",
-      "progress": 72,
+      "title": "主线任务：把作品集换成自己的",
+      "detail": "替换示例姓名、项目、邮箱与域名，绑定自己的静态托管，然后上线。",
+      "progress": 60,
       "steps": [
         {
-          "text": "NPC 自主作息与日结算闭环打通",
+          "text": "改 content/site.json",
           "done": true
         },
         {
-          "text": "城镇 / 门派双地图与九建筑冻结",
-          "done": true
+          "text": "换头像与分享图",
+          "done": false
         },
         {
-          "text": "补上演示视频与线上部署",
+          "text": "绑定域名并部署",
           "done": false
         }
       ]
@@ -142,84 +141,53 @@
   "projects": [
     {
       "code": "01",
-      "title": "NPC-AGENT",
-      "summary": "可拆装的 AI NPC 工具：结构化回合、行动先过规则校验再改世界状态、按玩家分账的记忆与关系，trace 是哈希链所以能只读回放。八个模块能单换，最小三个就能一问一答。",
+      "title": "PROJECT ALPHA",
+      "summary": "示例项目：一句话说明它解决了什么问题、你负责哪部分、结果如何。",
       "tags": [
         "TypeScript",
-        "Node.js",
-        "LLM",
-        "CLI"
+        "React"
       ],
       "rarity": "LEGENDARY",
       "year": "2026",
-      "href": "https://github.com/ailciat/npc-agent"
+      "href": "https://github.com/your-handle/project-alpha"
     },
     {
       "code": "02",
-      "title": "YUNXIU SECT",
-      "summary": "云岫山门录：npc-agent 的运行时演示。一百多个 NPC 按四时段自主作息，双地图、按段派遣、任务纪事，门派经营和叙事战役共用同一套世界状态。",
+      "title": "PROJECT BETA",
+      "summary": "示例项目：换成你的第二个代表作，链接指向仓库或线上演示。",
       "tags": [
-        "JavaScript",
-        "Canvas",
-        "Game Loop"
+        "Node.js",
+        "API"
       ],
       "rarity": "EPIC",
       "year": "2026",
-      "href": "https://modelscope.cn/studios/awazas/npc-agent-sect"
+      "href": "https://github.com/your-handle/project-beta"
     },
     {
       "code": "03",
-      "title": "LUMEN PLAYER",
-      "summary": "Android 本地视频播放器，自己实现 DLNA/UPnP 设备发现与投屏。写它的理由很实际：不想再忍开屏广告、限速，和找不到本地源的播放器。",
+      "title": "PROJECT GAMMA",
+      "summary": "示例项目：可以是工具、游戏、移动应用或开源库。",
       "tags": [
         "Kotlin",
-        "Android",
-        "UPnP"
+        "Android"
       ],
       "rarity": "RARE",
-      "year": "2026",
-      "href": "https://github.com/ailciat/LumenPlayer"
+      "year": "2025",
+      "href": "https://github.com/your-handle/project-gamma"
     },
     {
       "code": "04",
-      "title": "BILI EXTRACTOR",
-      "summary": "桌面端 B 站视频 / 音频 / 封面提取工具，扫码登录、1080P 以上合并，全程本地运行不经过第三方。带核心库、桌面端、测试与自动更新四个工程。",
-      "tags": [
-        "C#",
-        ".NET",
-        "FFmpeg"
-      ],
-      "rarity": "RARE",
-      "year": "2026",
-      "href": "https://github.com/ailciat/bili-extractor"
-    },
-    {
-      "code": "05",
-      "title": "ZHUXIAN CARDS",
-      "summary": "把《诛仙》原文语料蒸馏成 Agent Skill 包与 SillyTavern 角色卡。目标是让角色用自己的口吻拒绝人，而不是复述设定；同人二创，与官方无关。",
-      "tags": [
-        "Agent Skill",
-        "SillyTavern",
-        "语料蒸馏"
-      ],
-      "rarity": "EPIC",
-      "year": "2026",
-      "href": "https://github.com/ailciat/zhuxian-characters"
-    },
-    {
-      "code": "06",
       "title": "EMPTY SLOT",
-      "summary": "坑位先留着，下一条还没定。想一起做的话，从联系区把想法丢过来。",
+      "summary": "坑位先留着。href 留空时显示虚线空位卡。",
       "tags": [
-        "占位",
-        "open slot"
+        "占位"
       ],
       "rarity": "EMPTY",
       "year": "--",
       "href": ""
     }
   ],
-  "projectsNote": "只放了五个，其余的在 github.com/ailciat 翻得到。按方向看：AI 玩法、Android、桌面工具、角色卡。",
+  "projectsNote": "示例项目，部署前换成自己的作品。",
   "loadout": {
     "skills": [
       {
@@ -280,28 +248,18 @@
     "note": "熟练度按能不能讲清取舍来打，不是按会不会用。只列真正顺手的那几样，其余的在项目里看得见。"
   },
   "contact": {
-    "email": "ailicat.dmm@gmail.com",
-    "blurb": "接受远程与外包，也在找能一起把一个想法做到底的人。邮件里带上三件事：想做什么、现在卡在哪、期望时间线。一般一到两天内回；如果正在赶版本，会先说清什么时候能认真聊。",
+    "email": "hello@example.com",
+    "blurb": "接受远程与合作。邮件里带上想做什么、现在卡在哪、期望时间线。",
     "socials": [
       {
         "label": "GITHUB",
-        "value": "github.com/ailciat",
-        "href": "https://github.com/ailciat"
+        "value": "github.com/your-handle",
+        "href": "https://github.com/your-handle"
       },
       {
         "label": "X",
-        "value": "@Xue_Qi_Lu",
-        "href": "https://x.com/Xue_Qi_Lu"
-      },
-      {
-        "label": "山门录演示",
-        "value": "modelscope.cn/studios",
-        "href": "https://modelscope.cn/studios/awazas/npc-agent-sect"
-      },
-      {
-        "label": "桌面视频下载工具",
-        "value": "ailciat/bili-extractor",
-        "href": "https://github.com/ailciat/bili-extractor"
+        "value": "@your-handle",
+        "href": "https://x.com/your-handle"
       }
     ]
   },
@@ -315,15 +273,15 @@
     "href": "https://freeipapi.com/"
   },
   "footer": {
-    "copyright": "© 2026 XueQi Lu",
-    "note": "世间纷争转念空 · 咫尺天琊浸苍穹",
+    "copyright": "© 2026 Xiaoman Lin",
+    "note": "PRESS START TO BUILD",
     "tech": "VITE + REACT + TAILWIND",
     "backToTop": "BACK TO TOP ↑",
     "badges": [
       {
         "top": "GITHUB",
         "sub": "SOURCE",
-        "href": "https://github.com/ailciat/personal-site",
+        "href": "https://github.com/XueQi-Lu/pixel-caoge",
         "label": "本站源码仓库",
         "icon": "block",
         "pattern": "grid"

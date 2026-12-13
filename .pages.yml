@@ -377,7 +377,7 @@ content:
         label: 项目区收尾文案
         type: text
         required: true
-        default: "只放了五个，其余的在 github.com/ailciat 翻得到。按方向看：AI 玩法、Android、桌面工具、角色卡。"
+        default: "示例项目说明，部署前换成自己的。"
         description: 显示在项目卡片下方，用一句话说明筛选口径或还能在哪里看到更多。
 
       - name: loadout
