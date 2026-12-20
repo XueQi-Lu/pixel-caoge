@@ -195,4 +195,6 @@ pixel-caoge/
 
 ## 许可证
 
-本项目以 [MIT License](LICENSE) 开源。示例图片、字体与第三方内容仍遵循其各自许可；把模板用于自己的站点时，请替换示例头像与分享图。
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+本项目以 [MITNC-1.0](LICENSE)（MIT + NO CLAUDE）授权：MIT 式权利授予所有人，唯独排除 Anthropic, PBC 及其关联方、爬虫与训练/评估管线。此为 source-available 许可，非 OSI 开源。示例图片、字体与第三方内容仍遵循其各自许可；把模板用于自己的站点时，请替换示例头像与分享图。
